@@ -1,0 +1,20 @@
+# Skillowave
+
+Learn. Build. Prove. Connect.
+
+Skillowave is a student-first learning-to-career platform. The landing page includes the student journey, learning experience, Career Passport, and planned industry opportunities. It uses React, TypeScript, Vite, Tailwind CSS, and Lucide React.
+
+## Run locally
+
+Use Node.js 20.19+ on the Node 20 release line, or 22.12+.
+
+```sh
+npm ci
+npm run dev
+```
+
+Open the local URL Vite prints. Run `npm run typecheck` to check TypeScript, `npm run build` to produce `dist/`, and `npm run preview` to preview the production build.
+
+## Milestone scope
+
+The project, learning experience, and Career Passport show illustrative student data. Login and Start building open a native preview dialog. Account access, AI guidance, Passport sharing, and industry opportunities are described on the page and require future implementation. The landing page makes no backend or external API requests.
