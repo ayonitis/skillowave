@@ -22,3 +22,7 @@ The project, learning experience, and Career Passport show illustrative student 
 ## Student dashboard demo
 
 Open `/dashboard` from the Vite URL, or choose **Open demo dashboard** from the landing page preview dialog. The dashboard uses fictional sample data. Tasks reset when the page reloads. The other workspace destinations show coming-soon previews. Configure your static host to serve `index.html` for direct visits to `/dashboard`.
+
+## Academic Planner
+
+Open `/planner` directly or select **Academic Planner** in the student workspace. The planner starts on a fictional sample week. Changes to courses, deadlines, exams, and study sessions stay in memory while the workspace is open and reset on reload. Recommendations use local rules and only create study sessions when accepted. Static hosts should serve `index.html` for both workspace routes.

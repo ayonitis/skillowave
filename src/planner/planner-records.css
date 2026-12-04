@@ -1,0 +1,60 @@
+.planner-records { width: 100%; color: var(--color-ink); }
+.planner-records header { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding-bottom: 15px; }
+.planner-records h2, .planner-record-dialog h2 { font-size: clamp(21px, 3vw, 28px); font-weight: 670; letter-spacing: -.025em; }
+.planner-records header p { margin-top: 3px; color: var(--color-muted); font-size: 14px; overflow-wrap: anywhere; }
+.planner-records header .button { gap: 6px; }
+.planner-record-list, .planner-record-empty { border-top: 1px solid var(--color-line); }
+.planner-record-empty { padding: 16px 0; color: var(--color-muted); font-size: 14px; }
+.planner-record-row { display: flex; align-items: center; gap: 12px; min-height: 66px; padding: 11px 2px; border-bottom: 1px solid var(--color-line); }
+.planner-record-copy { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.planner-record-copy h3 { font-size: 15px; font-weight: 680; }
+.planner-record-copy > div { margin-top: 3px; color: var(--color-muted); font-size: 13px; }
+.planner-record-description { display: block; margin-top: 3px; }
+.planner-record-completed { color: var(--color-muted); text-decoration: line-through; }
+.planner-record-check { flex: none; width: 20px; height: 20px; accent-color: var(--color-brand); }
+.planner-record-icon { display: inline-grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 7px; color: var(--color-brand); }
+.planner-record-icon:hover { background: #e7eee5; }
+.planner-record-badge { flex: none; padding: 4px 8px; background: #e7eee5; color: var(--color-brand); border-radius: 5px; font-size: 12px; font-weight: 630; }
+.planner-record-urgent { background: #f4e8c4; color: #59451d; }
+
+.planner-record-dialog {
+  width: min(500px, calc(100% - 28px));
+  max-height: calc(100dvh - 28px);
+  margin: auto;
+  overflow-y: auto;
+  padding: clamp(16px, 4vw, 26px);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  box-shadow: 0 12px 30px #16282725;
+}
+.planner-record-dialog::backdrop { background: #16282778; }
+.planner-record-dialog form { display: grid; gap: 12px; margin-top: 16px; }
+.planner-record-dialog label { display: grid; gap: 4px; min-width: 0; color: var(--color-ink); font-size: 13px; font-weight: 650; }
+.planner-record-dialog :is(input, textarea, select), .planner-record-row select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 7px 9px;
+  border: 1px solid #8b9d91;
+  border-radius: 6px;
+  background: var(--color-sheet);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 500;
+}
+.planner-record-row select { width: auto; max-width: 140px; font-size: 13px; }
+.planner-editor-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.planner-record-actions, .planner-record-confirm { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.planner-record-delete { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; margin-right: auto; padding-inline: 6px; color: #753b32; font-size: 13px; font-weight: 650; }
+.planner-record-delete:hover { text-decoration: underline; }
+.planner-record-confirm { padding: 11px; border: 1px solid #d4ba81; border-radius: 7px; background: #faf0d7; }
+.planner-record-confirm p { flex: 1 0 100%; color: var(--color-ink); font-size: 14px; }
+
+@media (max-width: 480px) {
+  .planner-record-row { flex-wrap: wrap; gap: 6px 8px; }
+  .planner-record-copy { flex-basis: calc(100% - 82px); }
+  .planner-record-row :is(.planner-record-badge, select) { order: 1; margin-inline-start: 28px; }
+  .planner-record-icon { width: 44px; height: 44px; }
+}

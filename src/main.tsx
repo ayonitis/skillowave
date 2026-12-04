@@ -4,12 +4,12 @@ import { LandingPage } from './LandingPage'
 import { DashboardPage } from './dashboard/DashboardPage'
 import './styles.css'
 
-const dashboardPath = import.meta.env.BASE_URL + 'dashboard'
-const isDashboard = [dashboardPath, dashboardPath + '/'].includes(window.location.pathname)
-if (isDashboard) document.title = 'Student dashboard · Skillowave'
+const path = window.location.pathname.replace(/\/$/, '')
+const workspaceRoute = path === import.meta.env.BASE_URL + 'planner' ? 'planner'
+  : path === import.meta.env.BASE_URL + 'dashboard' ? 'dashboard' : null
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    {isDashboard ? <DashboardPage /> : <LandingPage />}
+    {workspaceRoute ? <DashboardPage initialPage={workspaceRoute} /> : <LandingPage />}
   </StrictMode>,
 )
