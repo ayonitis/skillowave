@@ -3,6 +3,7 @@ import { useRef, useState, type ReactNode } from 'react'
 import { sampleReviewerNote } from '../projects/project-evaluation'
 import type { Achievement, EvidenceProject, PassportSkill, Profile, Sharing } from './passport-data'
 import { shareSections } from './passport-data'
+import { publicEvidenceMethods, sharedItems } from './shared-passport'
 import './passport-sharing.css'
 
 type ShareSection = (typeof shareSections)[number]
@@ -38,14 +39,7 @@ function PreviewSection({ heading, items }: { heading: string; items: ReactNode[
 }
 
 function previewEvidence({ project, progress }: EvidenceProject) {
-  const latest = progress.submissions[0]
-  const methods = latest ? [
-    latest.github && 'Repository',
-    latest.zip && 'Archive',
-    latest.screenshots.length > 0 && 'Screenshots',
-    latest.video && 'Demo video',
-    latest.written && 'Written explanation',
-  ].filter(Boolean) : []
+  const methods = publicEvidenceMethods({ project, progress })
   return (
     <li key={project.id} className="passport-employer-item">
       <strong>{project.title}</strong>
@@ -75,17 +69,14 @@ function EmployerPreview({ profile, skills, projects, achievements, sharing }: {
     )
   }
 
-  const shownSkills = sharing.sections.skills ? skills.filter(item => sharing.skillIds.includes(item.id)) : []
-  const shownProjects = sharing.sections.projects ? projects.filter(item => sharing.projectIds.includes(item.project.id)) : []
-  const shownAchievements = sharing.sections.achievements ? achievements.filter(item => sharing.achievementIds.includes(item.id)) : []
-  const shownContact = sharing.sections.contact ? sharing.contactFields.filter(field => profile[field].trim()) : []
-  const hasContent = sharing.sections.profile || shownSkills.length || shownProjects.length || shownAchievements.length || shownContact.length
+  const { identity, skills: shownSkills, projects: shownProjects, achievements: shownAchievements, contact: shownContact } = sharedItems({ profile, skills, projects, achievements, sharing })
+  const hasContent = identity || shownSkills.length || shownProjects.length || shownAchievements.length || shownContact.length
 
   return (
     <div className="passport-employer-content">
       <div>
-        <h2>{sharing.sections.profile ? profile.name || 'Career Passport' : 'Career Passport'}</h2>
-        {sharing.sections.profile && (
+        <h2>{identity ? profile.name || 'Career Passport' : 'Career Passport'}</h2>
+        {identity && (
           <>
             {profile.career && <p>{profile.career}</p>}
             {profile.intro && <p>{profile.intro}</p>}
@@ -158,12 +149,12 @@ export function PassportSharing({ profile, skills, projects, achievements, shari
 
   function toggleSharing() {
     const enabled = !sharing.enabled
-    onChange({ ...sharing, enabled })
+    onChange({ ...sharing, enabled, discoverable: enabled && sharing.discoverable })
     setNotice(enabled ? 'Local sharing enabled.' : 'Sharing disabled. Your selections have been kept.')
   }
 
   function revokeSharing() {
-    onChange({ ...sharing, enabled: false, token: '' })
+    onChange({ ...sharing, enabled: false, discoverable: false, token: '' })
     setNotice('Simulated link revoked. Your selections have been kept.')
   }
 
@@ -182,6 +173,15 @@ export function PassportSharing({ profile, skills, projects, achievements, shari
           </button>
         </div>
       </div>
+      <section className="passport-sharing-settings" aria-labelledby="passport-discovery-heading">
+        <h3 id="passport-discovery-heading">Talent Discovery</h3>
+        <p>Opt in to list your selected sections in the local Industry Hub preview. Disabling or revoking sharing removes your profile from the results. No information is published.</p>
+        <label className="passport-share-choice">
+          <input type="checkbox" disabled={!sharing.enabled} checked={sharing.enabled && sharing.discoverable}
+            onChange={event => onChange({ ...sharing, discoverable: event.currentTarget.checked })} />
+          <span>Include my shared Passport in Talent Discovery</span>
+        </label>
+      </section>
       <section className="passport-sharing-settings" aria-labelledby="passport-visibility-heading">
         <h3 id="passport-visibility-heading">Portfolio visibility</h3>
         <p>Enable a section, then select the individual items you want to include. You can make changes while sharing is off.</p>

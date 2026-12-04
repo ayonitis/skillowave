@@ -1,6 +1,6 @@
 import { achievementKinds, cvSections, defaultPassport, safeWebAddress, shareSections, skillCategories, type Achievement, type Passport, type Profile, type Sharing, type Skill } from './passport-data'
 
-const key = 'skillowave.passport.v1'
+export const passportStorageKey = 'skillowave.passport.v1'
 
 function record(value: unknown): Record<string, unknown> {
   return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {}
@@ -54,6 +54,7 @@ function sharingFrom(value: unknown): Sharing {
   const saved = record(value)
   return {
     enabled: saved.enabled === true,
+    discoverable: saved.enabled === true && saved.discoverable === true,
     token: text(saved.token),
     sections: flags(shareSections, saved.sections, defaultPassport.sharing.sections),
     projectIds: strings(saved.projectIds), skillIds: strings(saved.skillIds), achievementIds: strings(saved.achievementIds),
@@ -63,7 +64,7 @@ function sharingFrom(value: unknown): Sharing {
 
 export function loadPassport(): Passport {
   try {
-    const saved = record(JSON.parse(localStorage.getItem(key) ?? '{}'))
+    const saved = record(JSON.parse(localStorage.getItem(passportStorageKey) ?? '{}'))
     return {
       profile: profileFrom(saved.profile), updatedAt: date(saved.updatedAt), featured: strings(saved.featured),
       skills: Array.isArray(saved.skills) ? saved.skills.filter(isSkill) : [],
@@ -77,7 +78,7 @@ export function loadPassport(): Passport {
 
 export function savePassport(passport: Passport) {
   try {
-    localStorage.setItem(key, JSON.stringify(passport))
+    localStorage.setItem(passportStorageKey, JSON.stringify(passport))
   } catch {
     // The passport remains usable in memory when storage is unavailable.
   }

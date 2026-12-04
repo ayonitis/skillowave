@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { learning } from '../dashboard/data'
 import type { ProjectActivity } from '../projects/project-state'
 import { PassportCv } from './PassportCv'
@@ -15,14 +15,17 @@ const views = [
 ] as const
 type View = (typeof views)[number][0]
 
-export function PassportPage({ passport, activity, showCv, onUpdate, onOpenProject, onOpenPassport, onOpenCv, onAskMentor }: {
-  passport: Passport; activity: ProjectActivity; showCv: boolean; onUpdate: (update: (value: Passport) => Passport) => void;
+export function PassportPage({ passport, activity, showCv, privacyRequest, onUpdate, onOpenProject, onOpenPassport, onOpenCv, onAskMentor }: {
+  passport: Passport; activity: ProjectActivity; showCv: boolean; privacyRequest: number; onUpdate: (update: (value: Passport) => Passport) => void;
   onOpenProject: (id: string) => void; onOpenPassport: () => void; onOpenCv: () => void;
   onAskMentor: (prompt: string) => void;
 }) {
   const [view, setView] = useState<Exclude<View, 'cv'>>('overview')
   const [editing, setEditing] = useState(false)
   const current: View = showCv ? 'cv' : view
+  useEffect(() => {
+    if (privacyRequest) setView('sharing')
+  }, [privacyRequest])
   const entries = passportProjects(activity)
   const skills = passportSkills(entries, passport.skills)
   const demonstrated = skills.filter(skill => skill.status === 'Demonstrated')

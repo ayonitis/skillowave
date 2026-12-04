@@ -42,3 +42,7 @@ Open `/passport` from the workspace or `/passport/cv` for private CV and portfol
 ## Career Roadmap demo
 
 Open `/roadmap` or select **Career Roadmap** in the student workspace. The role and activity progress are saved in this browser. Skill classifications reuse Career Passport and Mini-Projects evidence. Scheduling an activity opens the Academic Planner for review. Planner sessions remain in memory and reset on reload. Career profiles and Mentor guidance are scripted demonstration content.
+
+## Industry Hub demo
+
+Visit `/industry` and its `/companies`, `/challenges`, `/opportunities`, and `/talent` sections. Partners, briefs, and opportunities are fictional. Saved items, sample participation, and registrations stay in this browser. Challenges open related Mini-Projects as practice. A Passport appears in Talent Discovery only while sharing is enabled and the student has opted in. The preview uses explicitly selected fields and never publishes an employer-facing profile.

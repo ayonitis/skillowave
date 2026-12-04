@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react'
+import { IndustryPage } from '../industry/IndustryPage'
+import { loadIndustryActivity, saveIndustryActivity, updateIndustryActivity } from '../industry/industry-state'
+import { discoverablePassport } from '../industry/talent-projection'
+import { useEffect, useRef, useState } from 'react'
 import { MentorPage } from '../mentor/MentorPage'
 import type { MentorHandoff } from '../mentor/mentor-history'
 import { PassportPage } from '../passport/PassportPage'
 import { passportProjects, passportSkills } from '../passport/passport-data'
 import type { Passport } from '../passport/passport-data'
-import { loadPassport, savePassport } from '../passport/passport-storage'
+import { loadPassport, passportStorageKey, savePassport } from '../passport/passport-storage'
 import { PlannerPage } from '../planner/PlannerPage'
 import { isRoadmapDate, type RoadmapHandoff } from '../planner/roadmap-planning'
 import { RoadmapPage } from '../roadmap/RoadmapPage'
@@ -16,21 +19,27 @@ import { DashboardOverview } from './DashboardOverview'
 import { DashboardShell } from './DashboardShell'
 import { workspacePages, type WorkspacePage } from './data'
 
-const planned: Record<Exclude<WorkspacePage, 'dashboard' | 'planner' | 'mentor' | 'projects' | 'passport' | 'portfolio' | 'roadmap'>, string> = {
+const planned: Record<Exclude<WorkspacePage, 'dashboard' | 'planner' | 'mentor' | 'projects' | 'passport' | 'portfolio' | 'roadmap' | 'industry'>, string> = {
   settings: 'Manage your workspace preferences and sharing choices.',
 }
 
-const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport', 'roadmap'] as const
+const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport', 'roadmap', 'industry'] as const
 type RoutedPage = (typeof workspaceRoutes)[number] | 'portfolio'
 
 const projectsPath = import.meta.env.BASE_URL + 'projects'
 const cvPath = import.meta.env.BASE_URL + 'passport/cv'
+const industryPath = import.meta.env.BASE_URL + 'industry'
 
 export function workspacePageFromPath(path: string) {
   const clean = path.replace(/\/$/, '')
   if (clean === cvPath) return 'portfolio' as const
+  if (clean.startsWith(industryPath + '/')) return 'industry'
   if (clean.startsWith(projectsPath + '/')) return 'projects'
   return workspaceRoutes.find(page => import.meta.env.BASE_URL + page === clean)
+}
+
+function industryPathFromLocation(path: string) {
+  if (path.startsWith(industryPath + '/')) return path.slice(industryPath.length + 1).replace(/\/$/, '') || undefined
 }
 
 function projectIdFromPath(path: string) {
@@ -42,7 +51,11 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   const [projectId, setProjectId] = useState(() => projectIdFromPath(window.location.pathname))
   const [handoff, setHandoff] = useState<MentorHandoff | null>(null)
   const [activity, setActivity] = useState(loadProjectActivity)
+  const [industry, setIndustry] = useState(loadIndustryActivity)
+  const [industrySection, setIndustrySection] = useState(() => industryPathFromLocation(window.location.pathname))
+  const [privacyRequest, setPrivacyRequest] = useState(0)
   const [passport, setPassport] = useState<Passport>(loadPassport)
+  const passportFromOtherTab = useRef<Passport | null>(null)
   const [roadmap, setRoadmap] = useState(loadRoadmap)
   const [planHandoff, setPlanHandoff] = useState<RoadmapHandoff | null>(null)
   const [scheduled, setScheduled] = useState<Record<string, string>>({})
@@ -65,8 +78,26 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
     skills: skills.filter(skill => skill.status === 'Demonstrated').length,
   }
 
-  useEffect(() => savePassport(passport), [passport])
+  useEffect(() => {
+    if (passportFromOtherTab.current === passport) {
+      passportFromOtherTab.current = null
+      return
+    }
+    savePassport(passport)
+  }, [passport])
+
+  useEffect(() => {
+    function syncPassport(event: StorageEvent) {
+      if (event.storageArea !== localStorage || (event.key !== passportStorageKey && event.key !== null)) return
+      const latest = loadPassport()
+      passportFromOtherTab.current = latest
+      setPassport(latest)
+    }
+    window.addEventListener('storage', syncPassport)
+    return () => window.removeEventListener('storage', syncPassport)
+  }, [])
   useEffect(() => saveRoadmap(roadmap), [roadmap])
+  useEffect(() => saveIndustryActivity(industry), [industry])
 
   useEffect(() => saveProjectActivity(activity), [activity])
 
@@ -75,6 +106,7 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
       document.querySelectorAll<HTMLDialogElement>('.workspace-shell dialog[open]').forEach(dialog => dialog.close())
       setPage(workspacePageFromPath(window.location.pathname) ?? 'dashboard')
       setProjectId(projectIdFromPath(window.location.pathname))
+      setIndustrySection(industryPathFromLocation(window.location.pathname))
     }
     window.addEventListener('popstate', restoreRoute)
     return () => window.removeEventListener('popstate', restoreRoute)
@@ -84,13 +116,15 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
     document.title = (workspacePages.find(item => item.id === page)?.label ?? 'Dashboard') + ' · Skillowave'
   }, [page])
 
-  function navigate(nextPage: WorkspacePage, nextProjectId?: string) {
+  function navigate(nextPage: WorkspacePage, detail?: string) {
     const routed = workspaceRoutes.find(item => item === nextPage) ?? 'dashboard'
-    const id = routed === 'projects' ? nextProjectId : undefined
-    const path = nextPage === 'portfolio' ? cvPath : import.meta.env.BASE_URL + routed + (id ? '/' + id : '')
+    const id = routed === 'projects' ? detail : undefined
+    const industryDetail = routed === 'industry' ? detail : undefined
+    const path = nextPage === 'portfolio' ? cvPath : import.meta.env.BASE_URL + routed + (id || industryDetail ? '/' + (id ?? industryDetail) : '')
     if (window.location.pathname.replace(/\/$/, '') !== path) window.history.pushState(null, '', path)
     setPage(nextPage)
     setProjectId(id)
+    setIndustrySection(industryDetail)
     requestAnimationFrame(() => document.getElementById('workspace-main')?.focus())
   }
 
@@ -127,7 +161,7 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
           onOpen={id => navigate('projects', id)} onAskMentor={askMentor} onOpenPassport={() => navigate('passport')} />
       </div>
       <div hidden={page !== 'passport' && page !== 'portfolio'}>
-        <PassportPage passport={passport} activity={activity} showCv={page === 'portfolio'} onUpdate={setPassport}
+        <PassportPage passport={passport} activity={activity} privacyRequest={privacyRequest} showCv={page === 'portfolio'} onUpdate={setPassport}
           onOpenProject={id => navigate('projects', id)} onOpenPassport={() => navigate('passport')} onOpenCv={() => navigate('portfolio')}
           onAskMentor={prompt => askMentor(prompt, 'career')} />
       </div>
@@ -137,6 +171,15 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
           onProgress={(id, status) => setRoadmap(previous => updateRoadmapProgress(previous, role, id, status))}
           onOpenProject={id => navigate('projects', id)} onOpenPassport={() => navigate('passport')}
           onSchedule={scheduleActivity} onAskMentor={askMentor} />
+      )}
+      {page === 'industry' && (
+        <IndustryPage path={industrySection} career={role.title} activity={industry}
+          passport={discoverablePassport(passport, skills, evidenceProjects)}
+          onNavigate={path => navigate('industry', path)}
+          onAction={(key, id) => setIndustry(previous => updateIndustryActivity(previous, key, id))}
+          onOpenProject={id => navigate('projects', id)} onOpenRoadmap={() => navigate('roadmap')}
+          onAskMentor={prompt => askMentor(prompt, 'project')}
+          onOpenPrivacy={() => { setPrivacyRequest(previous => previous + 1); navigate('passport') }} />
       )}
       {page === 'settings' && (
         <section className="workspace-placeholder" aria-labelledby="planned-title">

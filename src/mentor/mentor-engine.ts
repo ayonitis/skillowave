@@ -1,3 +1,4 @@
+import { challenges, opportunities } from '../industry/industry-data'
 import { careerRoles } from '../roadmap/roadmap-catalog'
 import { projects } from '../projects/project-data'
 
@@ -144,6 +145,24 @@ const fallback: Record<MentorMode, MentorResponse> = {
 
 export function answerPrompt(prompt: string, mode: MentorMode): MentorResponse {
   const text = prompt.toLowerCase()
+  if (mode === 'project' && text.startsWith('help me prepare for this sample industry challenge: ')) {
+    const challenge = challenges.find(item => text.endsWith(': ' + item.title.toLowerCase() + '.'))
+    if (challenge) return {
+      heading: 'Prepare for ' + challenge.title,
+      intro: challenge.description,
+      steps: ['Practice ' + challenge.skills.join(', ') + '.', 'Use the sample requirements to scope the work: ' + challenge.requirements[0], 'Review the work against: ' + challenge.evaluation[0]],
+      next: 'Start with the first deliverable: ' + challenge.deliverables[0] + '. This is a fictional practice brief.',
+    }
+  }
+  if (mode === 'project' && text.startsWith('help me prepare for this sample opportunity: ')) {
+    const opportunity = opportunities.find(item => text.endsWith(': ' + item.title.toLowerCase() + '.'))
+    if (opportunity) return {
+      heading: 'Prepare for ' + opportunity.title,
+      intro: 'Use this fictional listing to practice explaining how your coursework and projects match an opportunity.',
+      steps: ['Review the sample eligibility: ' + opportunity.eligibility, 'Choose one project that shows ' + opportunity.skills.join(' or ') + '.', 'Describe what you did, a tradeoff you made, and what you would improve.'],
+      next: 'Write a short example you could adapt for a real opportunity. This demo does not send applications or registrations.',
+    }
+  }
   if (mode === 'career' && text.startsWith('why does ')) {
     const role = careerRoles.find(item => text.includes('matter for a ' + item.title.toLowerCase() + ','))
     const skill = role?.skills.find(item => text.startsWith('why does ' + item.name.toLowerCase() + ' matter'))

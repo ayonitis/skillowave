@@ -1,0 +1,40 @@
+.industry-talent { display: grid; gap: clamp(22px, 3vw, 36px); min-width: 0; }
+.industry-talent h2 { font-size: clamp(1.25rem, 2.6vw, 1.8rem); font-weight: 690; letter-spacing: -.038em; line-height: 1.15; }
+.industry-talent h3 { font-size: 1.04rem; font-weight: 690; line-height: 1.3; }
+.industry-talent-muted { color: var(--color-muted); line-height: 1.55; }
+.industry-talent-kicker { color: var(--color-brand); font-size: .78rem; font-weight: 700; }
+.industry-talent-note { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 12px 16px; padding: clamp(14px, 2.2vw, 23px); background: var(--color-sheet); border: 1px solid var(--color-line); border-top: 3px solid #e8b85c; border-radius: 9px; }
+.industry-talent-note > svg { margin-top: 3px; color: var(--color-brand); }
+.industry-talent-note p { font-size: .9rem; margin-top: 5px; }
+.industry-talent-note .button, .industry-talent-empty .button { white-space: normal; text-align: center; }
+.industry-talent-filters { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px 14px; margin-block: 14px; }
+.industry-talent-filters label { display: grid; gap: 4px; min-width: 0; color: var(--color-ink); font-size: .85rem; font-weight: 650; }
+.industry-talent-filters select { width: 100%; min-height: 44px; padding: 6px 8px; border: 1px solid #aabbb0; border-radius: 6px; background: var(--color-sheet); font-weight: 500; }
+.industry-talent-results-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; padding-block: 3px 9px; }
+.industry-talent-results-heading button { min-height: 44px; padding-inline: 4px; color: var(--color-brand); font-size: .9rem; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+.industry-talent-list { display: grid; border-top: 1px solid var(--color-line); }
+.industry-talent-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 12px; padding-block: 14px; border-bottom: 1px solid var(--color-line); overflow-wrap: anywhere; }
+.industry-talent-mark { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid #c7d7cc; border-radius: 8px; background: #e6efe7; color: var(--color-brand); font-weight: 690; }
+.industry-talent-card h3 { margin-block: 3px; }
+.industry-talent-card p { margin-top: 3px; font-size: .88rem; }
+.industry-talent-card details { margin-top: 7px; }
+.industry-talent-card summary { min-height: 44px; padding-block: 11px; color: var(--color-brand); font-size: .88rem; font-weight: 650; cursor: pointer; }
+.industry-talent-evidence { padding-inline: 13px; border-inline-start: 2px solid var(--color-line); }
+.industry-talent-evidence li { margin-bottom: 8px; font-size: .88rem; }
+.industry-talent-evidence strong { font-weight: 690; }
+.industry-talent-empty { padding-block: 14px; font-size: .9rem; }
+.industry-talent-workflows { border-top: 2px solid var(--color-brand); padding-top: 15px; }
+.industry-talent-workflows ol { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 18px; margin-top: 9px; }
+.industry-talent-workflows li { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 9px; padding-block: 10px; border-bottom: 1px solid var(--color-line); font-size: .9rem; }
+.industry-talent-workflows li > span { color: var(--color-brand); font-weight: 700; font-size: .84rem; padding: 1px 4px; background: #e6efe7; border-radius: 4px; }
+.industry-talent-workflows p { margin-top: 4px; }
+@media (max-width: 820px) {
+  .industry-talent-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .industry-talent-note .button { grid-column: 2; justify-self: start; }
+}
+@media (max-width: 490px) {
+  .industry-talent-filters, .industry-talent-workflows ol { grid-template-columns: minmax(0, 1fr); }
+}
+
+.industry-talent-workflow-link { display: inline-flex; gap: 5px; align-items: center; min-height: 44px; color: var(--color-brand); font-size: .88rem; font-weight: 650; text-align: left; }
+.industry-talent-workflow-link:hover { text-decoration: underline; text-underline-offset: 3px; }

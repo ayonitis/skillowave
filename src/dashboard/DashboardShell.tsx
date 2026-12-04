@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, CalendarDays, ChevronDown, ChevronRight, Compass, FolderKanban,
+  Bell, BookOpen, Building2, CalendarDays, ChevronDown, ChevronRight, Compass, FolderKanban,
   LayoutDashboard, Menu, MessagesSquare, Search, Settings, UserRound, X,
   type LucideIcon,
 } from 'lucide-react'
@@ -15,6 +15,7 @@ const pageIcons: Record<WorkspacePage, LucideIcon> = {
   roadmap: Compass,
   passport: BookOpen,
   portfolio: UserRound,
+  industry: Building2,
   settings: Settings,
 }
 

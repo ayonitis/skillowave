@@ -19,6 +19,7 @@ export const shareSections = ['profile', 'skills', 'projects', 'achievements', '
 export type ShareSection = (typeof shareSections)[number]
 export type Sharing = {
   enabled: boolean
+  discoverable: boolean
   token: string
   sections: Record<ShareSection, boolean>
   projectIds: string[]
@@ -50,7 +51,7 @@ export const defaultPassport: Passport = {
   featured: [],
   updatedAt: '',
   sharing: {
-    enabled: false, token: '', sections: { profile: false, skills: false, projects: false, achievements: false, contact: false },
+    enabled: false, discoverable: false, token: '', sections: { profile: false, skills: false, projects: false, achievements: false, contact: false },
     projectIds: [], skillIds: [], achievementIds: [], contactFields: [],
   },
   cv: { introduction: true, education: true, skills: true, projects: true, achievements: true, contact: false },
