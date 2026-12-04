@@ -8,9 +8,7 @@ const links = [
   ['For Students', '#career-passport'],
 ]
 
-export type AccountAction = 'Login' | 'Start building'
-
-export function SiteHeader({ onAccountAction }: { onAccountAction: (action: AccountAction) => void }) {
+export function SiteHeader({ onLogin }: { onLogin: () => void }) {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
@@ -37,13 +35,8 @@ export function SiteHeader({ onAccountAction }: { onAccountAction: (action: Acco
             ))}
           </nav>
           <div className="account-actions">
-            <a href="#account-preview" className="login-link" onClick={(event) => {
-              event.preventDefault()
-              onAccountAction('Login')
-            }}>Login</a>
-            <button className="button button-primary compact" type="button" onClick={() => onAccountAction('Start building')}>
-              Start building
-            </button>
+            <button className="login-link" type="button" onClick={onLogin}>Login</button>
+            <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'dashboard'}>Start building</a>
           </div>
         </div>
       </div>

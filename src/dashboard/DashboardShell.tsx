@@ -4,7 +4,8 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
-import { notifications, student, workspacePages, type WorkspacePage } from './data'
+import { workspacePages, type WorkspacePage } from './data'
+import type { workspaceStudent } from './demo-summary'
 import './dashboard-shell.css'
 
 const pageIcons: Record<WorkspacePage, LucideIcon> = {
@@ -22,7 +23,7 @@ const pageIcons: Record<WorkspacePage, LucideIcon> = {
 type NavigationProps = { page: WorkspacePage; onNavigate: (page: WorkspacePage) => void }
 type Panel = 'search' | 'notifications' | 'profile'
 
-function Sidebar({ page, onNavigate, onClose }: NavigationProps & { onClose?: () => void }) {
+function Sidebar({ page, onNavigate, onClose, student }: NavigationProps & { onClose?: () => void; student: ReturnType<typeof workspaceStudent> }) {
   return (
     <>
       <div className="workspace-sidebar-heading">
@@ -60,7 +61,7 @@ function Sidebar({ page, onNavigate, onClose }: NavigationProps & { onClose?: ()
   )
 }
 
-export function DashboardShell({ children, page, onNavigate }: NavigationProps & { children: ReactNode }) {
+export function DashboardShell({ children, page, onNavigate, student, notifications }: NavigationProps & { children: ReactNode; student: ReturnType<typeof workspaceStudent>; notifications: { id: string; title: string; detail: string }[] }) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -128,7 +129,7 @@ export function DashboardShell({ children, page, onNavigate }: NavigationProps &
     <div className="workspace-shell">
       <a className="skip-link" href="#workspace-main">Skip to dashboard content</a>
       <aside className="workspace-sidebar">
-        <Sidebar page={page} onNavigate={navigate} />
+        <Sidebar student={student} page={page} onNavigate={navigate} />
       </aside>
       <dialog className="workspace-drawer" ref={drawer} id="workspace-drawer" aria-label="Workspace navigation"
         onClose={() => setDrawerOpen(false)}
@@ -136,7 +137,7 @@ export function DashboardShell({ children, page, onNavigate }: NavigationProps &
           if (event.target === event.currentTarget) drawer.current?.close()
         }}>
         <div className="workspace-drawer-inner">
-          <Sidebar page={page} onNavigate={navigate} onClose={() => drawer.current?.close()} />
+          <Sidebar student={student} page={page} onNavigate={navigate} onClose={() => drawer.current?.close()} />
         </div>
       </dialog>
       <div className="workspace-column">
@@ -182,6 +183,7 @@ export function DashboardShell({ children, page, onNavigate }: NavigationProps &
                 <h2 id="workspace-notifications-title">Notifications</h2>
                 <p>Sample updates for this workspace.</p>
                 <ul className="workspace-notifications">
+                  {!notifications.length && <li>No upcoming reminders in the sample week.</li>}
                   {notifications.map(({ id, title, detail }) => <li key={id}><strong>{title}</strong><span>{detail}</span></li>)}
                 </ul>
               </section>

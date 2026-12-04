@@ -2,8 +2,10 @@ import { ArrowUp, BookOpen, Ellipsis, FolderKanban, Paperclip, Plus, X } from 'l
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { PrototypeFigure } from '../components/ProjectShowcase'
-import { project, student } from '../dashboard/data'
-import { initialPlannerData } from '../planner/planner-data'
+import { project } from '../dashboard/data'
+import { courseName, weeklyMinutes, type PlannerData } from '../planner/planner-data'
+import type { workspaceStudent } from '../dashboard/demo-summary'
+import { useUnsavedDraft } from '../workspace/unsaved-draft'
 import { MentorMascot, type MascotState } from './MentorMascot'
 import { answerPrompt, type MentorMode } from './mentor-engine'
 import { loadConversations, modes, persistConversations, type Conversation, type MentorHandoff, type MentorTurn } from './mentor-history'
@@ -21,24 +23,25 @@ function MessageTime({ value }: { value: number }) {
   return <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)}</time>
 }
 
-function StudentContext({ careerTarget }: { careerTarget: string }) {
+function StudentContext({ careerTarget, student, planner }: { careerTarget: string; student: ReturnType<typeof workspaceStudent>; planner: PlannerData }) {
+  const assignment = [...planner.assignments].filter(item => !item.completed).sort((left, right) => left.date.localeCompare(right.date))[0]
   return (
     <details className="mentor-disclosure">
       <summary><BookOpen size={16} aria-hidden="true" /> Learning context</summary>
       <dl className="mentor-context">
         <div><dt>Student</dt><dd>{student.name} · {student.institution}</dd><dd>{student.department} · {student.semester}</dd></div>
-        <div><dt>Courses</dt><dd>{initialPlannerData.courses.map(course => course.name).join(', ')}</dd></div>
+        <div><dt>Courses</dt><dd>{planner.courses.map(course => course.name).join(', ') || 'No courses recorded'}</dd></div>
         <div><dt>Developing skills</dt><dd>JavaScript, SQL, problem-solving, UI design</dd></div>
         <div><dt>Active project</dt><dd>{project.name}</dd></div>
         <div><dt>Target career</dt><dd>{careerTarget}</dd></div>
-        <div><dt>Study time</dt><dd>Approximately 10 hours per week in this sample profile</dd></div>
-        <div><dt>Upcoming work</dt><dd>Database Management Systems assignment</dd></div>
+        <div><dt>Study time</dt><dd>{weeklyMinutes / 60} planned study hours per week</dd></div>
+        <div><dt>Upcoming work</dt><dd>{assignment ? assignment.title + ' · ' + courseName(planner.courses, assignment.courseId) : 'No open assignments'}</dd></div>
       </dl>
     </details>
   )
 }
 
-function MessagePair({ turn, onComplete, onProject }: { turn: MentorTurn; onComplete: () => void; onProject: () => void }) {
+function MessagePair({ turn, onComplete, onProject, onOpenProject }: { turn: MentorTurn; onComplete: () => void; onProject: () => void; onOpenProject: (id: string) => void }) {
   const response = turn.answeredAt === undefined ? null : answerPrompt(turn.prompt, turn.mode)
   return (
     <>
@@ -60,6 +63,11 @@ function MessagePair({ turn, onComplete, onProject }: { turn: MentorTurn; onComp
                 {turn.completed ? 'Practice completed' : 'Mark practice complete'}
               </button>
             )}
+            {response.projectId && (
+              <button type="button" className="button button-secondary compact" onClick={() => {
+                if (response.projectId) onOpenProject(response.projectId)
+              }}>Open recommended Mini-Project</button>
+            )}
             {response.project && (
               <button type="button" className="button button-secondary compact" onClick={onProject}>
                 <FolderKanban size={16} aria-hidden="true" /> Open campus project preview
@@ -72,11 +80,12 @@ function MessagePair({ turn, onComplete, onProject }: { turn: MentorTurn; onComp
   )
 }
 
-export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTarget: string; handoff: MentorHandoff | null; onOpenPassport: () => void }) {
+export function MentorPage({ handoff, onOpenPassport, careerTarget, student, planner, visible, onOpenProject }: { student: ReturnType<typeof workspaceStudent>; planner: PlannerData; visible: boolean; onOpenProject: (id: string) => void; careerTarget: string; handoff: MentorHandoff | null; onOpenPassport: () => void }) {
   const [history, setHistory] = useState(loadConversations)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [mode, setMode] = useState<MentorMode>('tutor')
   const [draft, setDraft] = useState('')
+  useUnsavedDraft(visible && !!draft.trim())
   const [focused, setFocused] = useState(false)
   const [pending, setPending] = useState<string | null>(null)
   const [replyTo, setReplyTo] = useState<string | null>(null)
@@ -110,6 +119,7 @@ export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTa
   }, [activeId, latestTurn?.id, latestTurn?.answeredAt, thinking])
   useEffect(() => {
     if (!handoff) return
+    if (draft.trim() && draft !== handoff.prompt && !window.confirm('Replace the unsent Mentor draft with this prompt?')) return
     setActiveId(null)
     setDraft(handoff.prompt)
     setMode(handoff.mode ?? 'learning')
@@ -124,6 +134,7 @@ export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTa
   }
 
   function switchConversation(entry?: Conversation) {
+    if (draft.trim() && !window.confirm('Discard the unsent Mentor draft?')) return
     setActiveId(entry?.id ?? null)
     setDraft('')
     setReaction(null)
@@ -226,7 +237,7 @@ export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTa
             </ul>
           ) : <p className="mentor-rail-note">Conversations will appear here after your first message.</p>}
         </details>
-        <StudentContext careerTarget={careerTarget} />
+        <StudentContext careerTarget={careerTarget} student={student} planner={planner} />
         <button type="button" className="button button-secondary compact mentor-new" onClick={onOpenPassport}>Open Career Passport</button>
       </aside>
       <section className="mentor-work" aria-labelledby="mentor-heading">
@@ -246,7 +257,7 @@ export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTa
         {active && (
           <div tabIndex={0} role="region" aria-label="Conversation history" className="mentor-timeline" ref={timeline}>
             {active.turns.map(turn => (
-              <MessagePair key={turn.id} turn={turn} onComplete={() => completeTurn(turn.id)} onProject={() => projectPreview.current?.showModal()} />
+              <MessagePair key={turn.id} turn={turn} onComplete={() => completeTurn(turn.id)} onProject={() => projectPreview.current?.showModal()} onOpenProject={onOpenProject} />
             ))}
           </div>
         )}

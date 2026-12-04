@@ -90,7 +90,13 @@ export function passportSkills(entries: EvidenceProject[], edits: Skill[]): Pass
   const items = [...derived.values()].map(skill => overrides.get(skill.id) ?? skill)
     .concat(edits.filter(skill => !derived.has(skill.id)))
 
-  return items.map(skill => {
+  const names = new Set<string>()
+  return items.filter(skill => {
+    const name = skill.name.trim().toLowerCase()
+    if (names.has(name)) return false
+    names.add(name)
+    return true
+  }).map(skill => {
     const evidence = entries.filter(entry => hasProjectEvidence(entry) && entry.project.skills.some(name => name.toLowerCase() === skill.name.trim().toLowerCase()))
     const status = !overrides.has(skill.id) && evidence.length ? 'Demonstrated'
       : skill.status === 'Demonstrated' && !evidence.length ? 'Developing' : skill.status

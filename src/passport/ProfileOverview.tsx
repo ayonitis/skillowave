@@ -1,3 +1,4 @@
+import { useUnsavedDraft } from '../workspace/unsaved-draft'
 import { useState, type FormEvent } from 'react'
 import { profileCompletion, safeWebAddress, type Profile } from './passport-data'
 
@@ -11,6 +12,8 @@ export function ProfileOverview({ profile, onSave, editing, onEditing, counts }:
   counts: { completed: number; demonstrated: number; achievements: number; submissions: number; milestones: number }
 }) {
   const [error, setError] = useState('')
+  const [dirty, setDirty] = useState(false)
+  useUnsavedDraft(editing && dirty)
   const completion = profileCompletion(profile)
   const initials = profile.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase()
 
@@ -25,6 +28,7 @@ export function ProfileOverview({ profile, onSave, editing, onEditing, counts }:
       return
     }
     onSave({ name, website, email: get('email'), intro: get('intro'), institution: get('institution'), department: get('department'), semester: get('semester'), career: get('career') })
+    setDirty(false)
     onEditing(false)
     setError('')
   }
@@ -44,7 +48,7 @@ export function ProfileOverview({ profile, onSave, editing, onEditing, counts }:
         {!editing && <button type="button" className="button button-secondary compact" onClick={() => onEditing(true)}>Edit profile</button>}
       </section>
       {editing && (
-        <form className="passport-form" onSubmit={save} aria-label="Edit professional profile">
+        <form className="passport-form" onSubmit={save} onChange={() => setDirty(true)} aria-label="Edit professional profile">
           <div className="passport-form-fields">
             {fields.map(([name, label]) => (
               <label key={name}>{label}
@@ -59,7 +63,7 @@ export function ProfileOverview({ profile, onSave, editing, onEditing, counts }:
           {error && <p role="alert">{error}</p>}
           <div className="passport-actions">
             <button type="submit" className="button button-primary compact">Save profile</button>
-            <button type="button" className="button button-secondary compact" onClick={() => { setError(''); onEditing(false) }}>Cancel edit</button>
+            <button type="button" className="button button-secondary compact" onClick={() => { setError(''); setDirty(false); onEditing(false) }}>Cancel edit</button>
           </div>
         </form>
       )}

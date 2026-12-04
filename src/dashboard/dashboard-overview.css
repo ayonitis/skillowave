@@ -201,3 +201,8 @@
   .overview-task-list time { grid-column: 3; }
   .overview-priority { grid-column: 2 / 4; }
 }
+
+.overview-dialog-actions, .overview-project-dialog form { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.overview-dialog-actions .button, .overview-project-dialog form .button { white-space: normal; text-align: center; }
+#dashboard-industry + p, #dashboard-passport + p { margin-bottom: 10px; color: var(--color-muted); }
+.project-workspace-actions button:disabled { cursor: default; opacity: .58; }

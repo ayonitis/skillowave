@@ -1,3 +1,4 @@
+import { useUnsavedDraft } from '../workspace/unsaved-draft'
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react'
 import type { ProjectSubmissionRecord } from './project-state'
 import './project-submission.css'
@@ -50,6 +51,8 @@ export function ProjectSubmission({ projectTitle, onConfirm, onCancel }: Submiss
   const [zipName, setZipName] = useState('')
   const [imageNames, setImageNames] = useState<string[]>([])
   const [error, setError] = useState('')
+  const [dirty, setDirty] = useState(false)
+  useUnsavedDraft(dirty)
   const [review, setReview] = useState<SubmissionDraft | null>(null)
 
   useEffect(() => {
@@ -114,7 +117,7 @@ export function ProjectSubmission({ projectTitle, onConfirm, onCancel }: Submiss
         <p>{projectTitle}. This demo saves written evidence, links, and selected filenames in this browser. File contents stay on your device and are never uploaded.</p>
       </header>
 
-      <form className="project-submission-form" onSubmit={prepare} hidden={review !== null} noValidate>
+      <form className="project-submission-form" onSubmit={prepare} onChange={() => setDirty(true)} hidden={review !== null} noValidate>
         <fieldset>
           <legend>Links and files</legend>
           <div className="project-submission-fields">

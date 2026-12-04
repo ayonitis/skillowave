@@ -1,3 +1,7 @@
+import { DemoSettings } from '../workspace/DemoSettings'
+import { canLeaveWorkspaceDraft } from '../workspace/unsaved-draft'
+import { loadPlannerData, savePlannerData } from '../planner/planner-storage'
+import { careerOpportunity, weeklyWorkload, workspaceStudent } from './demo-summary'
 import { IndustryPage } from '../industry/IndustryPage'
 import { loadIndustryActivity, saveIndustryActivity, updateIndustryActivity } from '../industry/industry-state'
 import { discoverablePassport } from '../industry/talent-projection'
@@ -19,11 +23,7 @@ import { DashboardOverview } from './DashboardOverview'
 import { DashboardShell } from './DashboardShell'
 import { workspacePages, type WorkspacePage } from './data'
 
-const planned: Record<Exclude<WorkspacePage, 'dashboard' | 'planner' | 'mentor' | 'projects' | 'passport' | 'portfolio' | 'roadmap' | 'industry'>, string> = {
-  settings: 'Manage your workspace preferences and sharing choices.',
-}
-
-const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport', 'roadmap', 'industry'] as const
+const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport', 'roadmap', 'industry', 'settings'] as const
 type RoutedPage = (typeof workspaceRoutes)[number] | 'portfolio'
 
 const projectsPath = import.meta.env.BASE_URL + 'projects'
@@ -48,6 +48,8 @@ function projectIdFromPath(path: string) {
 
 export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   const [page, setPage] = useState<WorkspacePage>(initialPage)
+  const currentPath = useRef(window.location.pathname + window.location.search + window.location.hash)
+  const [planner, setPlanner] = useState(loadPlannerData)
   const [projectId, setProjectId] = useState(() => projectIdFromPath(window.location.pathname))
   const [handoff, setHandoff] = useState<MentorHandoff | null>(null)
   const [activity, setActivity] = useState(loadProjectActivity)
@@ -60,6 +62,10 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   const [planHandoff, setPlanHandoff] = useState<RoadmapHandoff | null>(null)
   const [scheduled, setScheduled] = useState<Record<string, string>>({})
   const role = careerRoles.find(item => item.id === roadmap.roleId) ?? careerRoles[0]
+  const student = workspaceStudent(passport.profile)
+  const campus = getProgress(activity, 'campus-navigation')
+  const workload = weeklyWorkload(planner, ['Submitted', 'Feedback received', 'Completed'].includes(campus.status))
+  const opportunity = careerOpportunity(role.title)
   const evidenceProjects = passportProjects(activity)
   const skills = passportSkills(evidenceProjects, passport.skills)
   const assessments = assessSkills(role, skills, evidenceProjects)
@@ -96,6 +102,7 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
     window.addEventListener('storage', syncPassport)
     return () => window.removeEventListener('storage', syncPassport)
   }, [])
+  useEffect(() => savePlannerData(planner), [planner])
   useEffect(() => saveRoadmap(roadmap), [roadmap])
   useEffect(() => saveIndustryActivity(industry), [industry])
 
@@ -103,6 +110,11 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
 
   useEffect(() => {
     function restoreRoute() {
+      if (!canLeaveWorkspaceDraft()) {
+        window.history.pushState(null, '', currentPath.current)
+        return
+      }
+      currentPath.current = window.location.pathname + window.location.search + window.location.hash
       document.querySelectorAll<HTMLDialogElement>('.workspace-shell dialog[open]').forEach(dialog => dialog.close())
       setPage(workspacePageFromPath(window.location.pathname) ?? 'dashboard')
       setProjectId(projectIdFromPath(window.location.pathname))
@@ -121,22 +133,25 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
     const id = routed === 'projects' ? detail : undefined
     const industryDetail = routed === 'industry' ? detail : undefined
     const path = nextPage === 'portfolio' ? cvPath : import.meta.env.BASE_URL + routed + (id || industryDetail ? '/' + (id ?? industryDetail) : '')
-    if (window.location.pathname.replace(/\/$/, '') !== path) window.history.pushState(null, '', path)
+    if (window.location.pathname.replace(/\/$/, '') !== path) {
+      if (!canLeaveWorkspaceDraft()) return false
+      window.history.pushState(null, '', path)
+      currentPath.current = path
+    }
     setPage(nextPage)
     setProjectId(id)
     setIndustrySection(industryDetail)
     requestAnimationFrame(() => document.getElementById('workspace-main')?.focus())
+    return true
   }
 
   function askMentor(prompt: string, mode: NonNullable<MentorHandoff['mode']>) {
-    setHandoff({ id: crypto.randomUUID(), prompt, mode })
-    navigate('mentor')
+    if (navigate('mentor')) setHandoff({ id: crypto.randomUUID(), prompt, mode })
   }
 
   function scheduleActivity(activity: RoadmapActivity, date: string) {
-    if (!isRoadmapDate(date)) return false
+    if (!isRoadmapDate(date) || !navigate('planner')) return false
     setPlanHandoff({ activityId: activity.id, title: activity.title, objective: activity.description, date, minutes: Math.round(activity.hours * 60) })
-    navigate('planner')
     return true
   }
 
@@ -145,16 +160,22 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   }
 
   return (
-    <DashboardShell page={page} onNavigate={navigate}>
+    <DashboardShell page={page} onNavigate={navigate} student={student}
+      notifications={workload.filter(item => (item.kind === 'Exam' || item.kind === 'Project deadline' || item.priority === 'High') && !item.completed)
+        .slice(0, 3).map(item => ({ id: item.kind + ':' + item.id, title: item.title, detail: item.course + ' · ' + item.due }))}>
       <div hidden={page !== 'dashboard'}>
-        <DashboardOverview roadmap={roadmapSummary} evidence={evidence} onNavigate={navigate} onOpenProject={() => navigate('projects', 'campus-navigation')} projectActivity={getProgress(activity, 'campus-navigation')} />
+        <DashboardOverview roadmap={roadmapSummary} evidence={evidence} onNavigate={navigate} onOpenProject={() => navigate('projects', 'campus-navigation')} projectActivity={campus} student={student} workload={workload} opportunity={opportunity}
+          onOpenOpportunity={id => navigate('industry', 'opportunities/' + id)}
+          onCompleteTask={(kind, id, completed) => setPlanner(previous => ({
+            ...previous, [kind]: previous[kind].map(item => item.id === id ? { ...item, completed } : item),
+          }))} />
       </div>
       <div hidden={page !== 'planner'}>
-        <PlannerPage onExploreProjects={() => navigate('projects', 'course-registration')} onAskMentor={prompt => askMentor(prompt, 'learning')}
+        <PlannerPage data={planner} setData={setPlanner} onExploreProjects={() => navigate('projects', 'course-registration')} onAskMentor={prompt => askMentor(prompt, 'learning')}
           handoff={planHandoff} onHandoffConsumed={() => setPlanHandoff(null)} onScheduleChange={setScheduled} />
       </div>
       <div hidden={page !== 'mentor'}>
-        <MentorPage careerTarget={role.title} handoff={handoff} onOpenPassport={() => navigate('passport')} />
+        <MentorPage student={student} planner={planner} visible={page === 'mentor'} onOpenProject={id => navigate('projects', id)} careerTarget={role.title} handoff={handoff} onOpenPassport={() => navigate('passport')} />
       </div>
       <div hidden={page !== 'projects'}>
         <ProjectsPage projectId={projectId} activity={activity} onUpdate={updateProject}
@@ -179,15 +200,10 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
           onAction={(key, id) => setIndustry(previous => updateIndustryActivity(previous, key, id))}
           onOpenProject={id => navigate('projects', id)} onOpenRoadmap={() => navigate('roadmap')}
           onAskMentor={prompt => askMentor(prompt, 'project')}
-          onOpenPrivacy={() => { setPrivacyRequest(previous => previous + 1); navigate('passport') }} />
+          onOpenPrivacy={() => { if (navigate('passport')) setPrivacyRequest(previous => previous + 1) }} />
       )}
       {page === 'settings' && (
-        <section className="workspace-placeholder" aria-labelledby="planned-title">
-          <p>Coming soon</p>
-          <h1 id="planned-title">{workspacePages.find(({ id }) => id === page)?.label}</h1>
-          <p>{planned[page]}</p>
-          <button className="button button-secondary" type="button" onClick={() => navigate('dashboard')}>Back to dashboard</button>
-        </section>
+        <DemoSettings onOpenPrivacy={() => { if (navigate('passport')) setPrivacyRequest(previous => previous + 1) }} />
       )}
     </DashboardShell>
   )

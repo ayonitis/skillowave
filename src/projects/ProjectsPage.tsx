@@ -73,7 +73,7 @@ export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMento
               }))}
               onSubmit={() => { setSubmissionFor(project.id); focusContent() }}
               onPreviewFeedback={() => onUpdate(project.id, previous => ({ ...previous, status: 'Feedback received' }))}
-              onComplete={() => onUpdate(project.id, previous => ({ ...previous, status: 'Completed', completedAt: new Date().toISOString() }))}
+              onComplete={() => onUpdate(project.id, previous => previous.status === 'Feedback received' && previous.completedSteps.length === project.steps.length ? { ...previous, status: 'Completed', completedAt: new Date().toISOString() } : previous)}
               onAskMentor={onAskMentor} onOpenPassport={onOpenPassport} />
           )}
         </div>

@@ -1,9 +1,10 @@
 import { ArrowRight, CalendarDays, Fingerprint, FolderOpen, Map, MessageCircle, Route } from 'lucide-react'
-import { useRef, useState, type ReactNode } from 'react'
-import { learning, project, student, tasks, weekItems, type WorkspacePage } from './data'
+import { useRef, type ReactNode } from 'react'
+import { learning, project, type WorkspacePage } from './data'
 import { PrototypeFigure } from '../components/ProjectShowcase'
 import { projects } from '../projects/project-data'
 import type { ProjectProgress } from '../projects/project-state'
+import type { careerOpportunity, weeklyWorkload, workspaceStudent } from './demo-summary'
 import './dashboard-overview.css'
 
 function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -19,12 +20,15 @@ function Progress({ label, value, total = 100 }: { label: string; value: number;
   return <progress className="overview-progress" aria-label={label} value={value} max={total} />
 }
 
-function WeeklyOverview() {
+type Workload = ReturnType<typeof weeklyWorkload>
+
+function WeeklyOverview({ workload }: { workload: Workload }) {
   return (
-    <Panel id="weekly-overview" title="This week">
+    <Panel id="weekly-overview" title="Sample week workload">
       <ul className="overview-agenda" role="list">
-        {weekItems.map((item) => (
-          <li key={item.id}>
+        {!workload.length && <li>No items planned for the sample week.</li>}
+        {workload.map((item) => (
+          <li key={item.kind + item.id}>
             <time dateTime={item.date}>{item.due}</time>
             <div>
               <strong>{item.title}</strong>
@@ -133,37 +137,30 @@ function RoadmapPreview({ roadmap }: { roadmap: RoadmapSummary }) {
   )
 }
 
-function UpcomingTasks() {
-  const [completed, setCompleted] = useState(() => new Set(tasks.filter((task) => task.completed).map((task) => task.id)))
+type CompleteTask = (kind: 'assignments' | 'sessions', id: string, completed: boolean) => void
 
-  function toggleTask(id: (typeof tasks)[number]['id'], checked: boolean) {
-    setCompleted((previous) => {
-      const next = new Set(previous)
-      if (checked) next.add(id)
-      else next.delete(id)
-      return next
-    })
-  }
-
+function UpcomingTasks({ workload, onComplete }: { workload: Workload; onComplete: CompleteTask }) {
+  const tasks = workload.flatMap(item => item.taskKind ? [{ ...item, taskKind: item.taskKind }] : [])
+  const completed = tasks.filter(task => task.completed).length
   return (
     <Panel id="upcoming-tasks" title="Upcoming tasks">
-      <p className="overview-task-summary" role="status">{completed.size} of {tasks.length} complete</p>
+      <p className="overview-task-summary" role="status">{completed} of {tasks.length} complete</p>
       <ul className="overview-task-list" role="list">
         {tasks.map((task) => (
-          <li key={task.id}>
+          <li key={task.taskKind + task.id}>
             <label>
               <input
                 type="checkbox"
-                aria-labelledby={`task-name-${task.id}`}
-                checked={completed.has(task.id)}
-                onChange={(event) => toggleTask(task.id, event.currentTarget.checked)}
+                aria-labelledby={`task-name-${task.taskKind}-${task.id}`}
+                checked={task.completed ?? false}
+                onChange={(event) => onComplete(task.taskKind, task.id, event.currentTarget.checked)}
               />
               <span className="overview-task-name">
-                <strong id={`task-name-${task.id}`}>{task.title}</strong>
+                <strong id={`task-name-${task.taskKind}-${task.id}`}>{task.title}</strong>
                 <span>{task.course}</span>
               </span>
               <time dateTime={task.date}>{task.due}</time>
-              <span className="overview-priority">{task.priority} priority</span>
+              <span className="overview-priority">{task.priority ? task.priority + ' priority' : 'Study session'}</span>
             </label>
           </li>
         ))}
@@ -179,7 +176,7 @@ const quickActions = [
   { page: 'passport', label: 'Career Passport', Icon: Fingerprint },
 ] as const
 
-export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence, roadmap }: { roadmap: RoadmapSummary; evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
+export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence, roadmap, student, workload, onCompleteTask, opportunity, onOpenOpportunity }: { student: ReturnType<typeof workspaceStudent>; workload: Workload; onCompleteTask: CompleteTask; opportunity: ReturnType<typeof careerOpportunity>; onOpenOpportunity: (id: string) => void; roadmap: RoadmapSummary; evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
   return (
     <div className="dashboard-overview">
       <header className="overview-welcome">
@@ -198,7 +195,7 @@ export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, 
       <div className="overview-grid">
         <div className="overview-work">
           <p className="overview-kicker"><CalendarDays size={16} aria-hidden="true" /> Learn and build</p>
-          <WeeklyOverview />
+          <WeeklyOverview workload={workload} />
           <ActiveProject activity={projectActivity} onOpen={onOpenProject} />
         </div>
         <div className="overview-growth">
@@ -211,7 +208,13 @@ export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, 
         <p>{evidence.projects} completed {evidence.projects === 1 ? 'project' : 'projects'} · {evidence.skills} {evidence.skills === 1 ? 'skill' : 'skills'} with supporting evidence</p>
         <button type="button" className="button button-secondary compact" onClick={() => onNavigate('passport')}>Open Career Passport</button>
       </Panel>
-      <UpcomingTasks />
+      <UpcomingTasks workload={workload} onComplete={onCompleteTask} />
+      <Panel id="dashboard-industry" title="Explore industry">
+        <p>{opportunity ? opportunity.title + ' · Fictional listing connected to your target role.' : 'Browse sample challenges and opportunities related to your career interests.'}</p>
+        <button type="button" className="button button-secondary compact" onClick={() => opportunity ? onOpenOpportunity(opportunity.id) : onNavigate('industry')}>
+          {opportunity ? 'View sample opportunity' : 'Open Industry Hub'}
+        </button>
+      </Panel>
     </div>
   )
 }

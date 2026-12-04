@@ -23,8 +23,8 @@ export function StudentJourney() {
   return (
     <section className="shell milestone-section" id="how-it-works" tabIndex={-1} aria-labelledby="journey-heading">
       <div className="milestone-intro">
-        <h2 id="journey-heading">How Skillowave works</h2>
-        <p>Start with what you’re learning. Build something with it, document what you can do, and decide where you want to go next.</p>
+        <h2 id="journey-heading">Learn. Build. Prove. Connect.</h2>
+        <p>Coursework teaches concepts. Early-career applications often ask for examples of how you’ve used them. Skillowave helps you turn classwork into practical projects, document what you can do, and decide where to go next.</p>
       </div>
       <ol className="journey-track" role="list">
         {stages.map(({ name, icon: Icon, description }) => (
@@ -44,14 +44,15 @@ export function IndustryConnection() {
     <section className="industry-section" id="industry" tabIndex={-1} aria-labelledby="industry-heading">
       <div className="shell milestone-section industry-inner">
         <div className="milestone-intro">
-          <p className="section-label">Planned capabilities</p>
+          <p className="section-label">Industry ecosystem demo</p>
           <h2 id="industry-heading">Connecting students with industry</h2>
-          <p>Skillowave plans to help students apply their skills to industry challenges and meet people working in fields they want to explore.</p>
+          <p>Explore fictional company briefs, internships, and mentorship opportunities to see how coursework could connect to industry practice.</p>
           <ol className="industry-path" role="list" aria-label="Path from student work to industry">
             <li>Student projects</li>
             <li>Demonstrated skills</li>
             <li>Industry opportunities</li>
           </ol>
+          <a className="button button-secondary compact industry-demo-link" href={import.meta.env.BASE_URL + 'industry'}>Explore the Industry Hub demo</a>
         </div>
         <ul className="opportunity-list" role="list">
           {opportunities.map(({ name, icon: Icon }) => (
@@ -64,14 +65,30 @@ export function IndustryConnection() {
   )
 }
 
-export function ClosingInvitation({ onStart }: { onStart: () => void }) {
+export function Sustainability() {
+  return (
+    <section id="business-model" className="shell milestone-section landing-sustainability" tabIndex={-1} aria-labelledby="sustainability-heading">
+      <div className="milestone-intro">
+        <p className="section-label">Proposed business model</p>
+        <h2 id="sustainability-heading">Free core tools for students</h2>
+        <p>Planning, building project evidence, and controlling what you share would remain available at no cost to students.</p>
+      </div>
+      <dl>
+        <div><dt>For institutions</dt><dd>Paid program tools could help schools organize learning-to-career activities and support students across cohorts.</dd></div>
+        <div><dt>For employers</dt><dd>Paid challenge hosting and opt-in talent discovery could help fund the student tools. Students would decide what employers can see.</dd></div>
+      </dl>
+    </section>
+  )
+}
+
+export function ClosingInvitation() {
   return (
     <section className="closing-invitation" aria-labelledby="closing-heading">
       <div className="shell closing-inner">
         <h2 id="closing-heading">Your next opportunity starts with what you build today.</h2>
         <div>
           <p>Connect your education to practical experience, demonstrable skills, and a future you’re ready for.</p>
-          <button className="button closing-button" type="button" onClick={onStart}>Start building with Skillowave</button>
+          <a className="button closing-button" href={import.meta.env.BASE_URL + 'dashboard'}>Start building with Skillowave</a>
         </div>
       </div>
     </section>
@@ -94,6 +111,7 @@ export function SiteFooter() {
           <a href="#how-it-works">How it works</a>
           <a href="#career-passport">Career Passport</a>
           <a href="#industry">Industry connection</a>
+          <a href="#business-model">Business model</a>
         </nav>
         <nav className="footer-nav" aria-labelledby="footer-resources">
           <h2 id="footer-resources">Student resources</h2>

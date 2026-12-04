@@ -1,3 +1,4 @@
+import { canLeaveWorkspaceDraft } from '../workspace/unsaved-draft'
 import { useEffect, useState } from 'react'
 import { learning } from '../dashboard/data'
 import type { ProjectActivity } from '../projects/project-state'
@@ -38,6 +39,10 @@ export function PassportPage({ passport, activity, showCv, privacyRequest, onUpd
   }
 
   function choose(next: View) {
+    if (current === 'overview' && editing && next !== 'overview') {
+      if (!canLeaveWorkspaceDraft()) return
+      setEditing(false)
+    }
     if (next === 'cv') {
       onOpenCv()
     } else {

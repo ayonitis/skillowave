@@ -39,6 +39,13 @@
 .opportunity-list svg { flex: none; color: var(--color-brand); }
 .opportunity-note { grid-column: 2; color: var(--color-muted); font-size: 14px; line-height: 1.55; }
 
+.industry-demo-link { margin-top: 18px; white-space: normal; text-align: center; }
+.landing-sustainability { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); gap: 22px clamp(24px, 6vw, 80px); align-items: center; }
+.landing-sustainability dl { border-top: 1px solid var(--color-line); }
+.landing-sustainability dl > div { border-bottom: 1px solid var(--color-line); padding-block: 13px; }
+.landing-sustainability dt { color: var(--color-brand); font-weight: 700; }
+.landing-sustainability dd { margin-top: 4px; color: var(--color-muted); line-height: 1.6; }
+
 .closing-invitation { background: var(--color-brand); color: var(--color-sheet); }
 .closing-inner { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); align-items: end; gap: 26px clamp(30px, 7vw, 100px); padding-block: clamp(45px, 6vw, 83px); }
 .closing-inner h2 { max-width: 18ch; }
@@ -75,7 +82,7 @@
   .journey-marker { grid-row: span 2; }
   .journey-track h3 { margin-top: 0; }
   .journey-track p { max-width: 48ch; grid-column: 2; }
-  .industry-inner, .closing-inner { grid-template-columns: 1fr; }
+  .industry-inner, .closing-inner, .landing-sustainability { grid-template-columns: 1fr; }
   .opportunity-list { margin-top: 9px; }
   .opportunity-note { grid-column: 1; }
 }

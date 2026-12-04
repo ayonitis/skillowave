@@ -1,11 +1,10 @@
 import { BriefcaseBusiness, FolderCheck, Layers3, ScanLine } from 'lucide-react'
-import { useRef, useState } from 'react'
-import { flushSync } from 'react-dom'
-import { SiteHeader, type AccountAction } from './components/SiteHeader'
+import { useRef } from 'react'
+import { SiteHeader } from './components/SiteHeader'
 import { ProjectShowcase } from './components/ProjectShowcase'
 import { CareerPassport } from './components/CareerPassport'
 import { LearningExperience } from './components/LearningExperience'
-import { ClosingInvitation, IndustryConnection, SiteFooter, StudentJourney } from './components/LandingSections'
+import { ClosingInvitation, IndustryConnection, Sustainability, SiteFooter, StudentJourney } from './components/LandingSections'
 
 const outcomes = [
   { icon: Layers3, label: 'Practical projects' },
@@ -16,18 +15,12 @@ const outcomes = [
 
 export function LandingPage() {
   const dialog = useRef<HTMLDialogElement>(null)
-  const [action, setAction] = useState<AccountAction>('Start building')
-
-  function showAccountPreview(nextAction: AccountAction) {
-    flushSync(() => setAction(nextAction))
-    dialog.current?.showModal()
-  }
 
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div id="home" tabIndex={-1}>
-        <SiteHeader onAccountAction={showAccountPreview} />
+        <SiteHeader onLogin={() => dialog.current?.showModal()} />
         <main id="main" tabIndex={-1}>
           <section className="shell hero" aria-labelledby="hero-title">
             <div className="hero-copy">
@@ -39,9 +32,7 @@ export function LandingPage() {
                 Skillowave helps students connect their academic learning to practical projects, build demonstrable skills, and graduate with a portfolio backed by real evidence.
               </p>
               <div className="hero-actions">
-                <button className="button button-primary" type="button" onClick={() => showAccountPreview('Start building')}>
-                  Start building
-                </button>
+                <a className="button button-primary" href={import.meta.env.BASE_URL + 'dashboard'}>Open demo dashboard</a>
                 <a className="button button-secondary" href="#how-it-works">See how it works</a>
               </div>
             </div>
@@ -58,13 +49,14 @@ export function LandingPage() {
           <LearningExperience />
           <CareerPassport />
           <IndustryConnection />
-          <ClosingInvitation onStart={() => showAccountPreview('Start building')} />
+          <Sustainability />
+          <ClosingInvitation />
         </main>
         <SiteFooter />
       </div>
       <dialog className="account-dialog" id="account-preview" ref={dialog} aria-labelledby="account-title" aria-describedby="account-description">
-        <h2 id="account-title">{action}</h2>
-        <p id="account-description">Student accounts will open in a future release. Explore a sample project or try the student dashboard with fictional data.</p>
+        <h2 id="account-title">Login demo</h2>
+        <p id="account-description">This prototype uses a fictional student workspace. Explore a sample project or open the dashboard directly.</p>
         <div className="dialog-actions flex-wrap">
           <form method="dialog"><button className="button button-secondary compact" autoFocus>Close</button></form>
           <a className="button button-primary compact" href="#sample-project" onClick={() => dialog.current?.close()}>View project</a>

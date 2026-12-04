@@ -21,7 +21,7 @@ export function CareerPassport() {
 
         <article className="passport-preview" aria-labelledby="passport-preview-title">
           <header className="passport-preview-header">
-            <span><Fingerprint size={16} aria-hidden="true" /> Sample Career Passport</span>
+            <span><Fingerprint size={16} aria-hidden="true" /> Illustrative Career Passport</span>
             <span><LockKeyhole size={14} aria-hidden="true" /> Private view</span>
           </header>
           <div className="passport-profile">
@@ -33,7 +33,7 @@ export function CareerPassport() {
           </div>
 
           <section className="passport-record" aria-labelledby="passport-project">
-            <p className="passport-record-label"><FolderOpen size={15} aria-hidden="true" /> Completed project</p>
+            <p className="passport-record-label"><FolderOpen size={15} aria-hidden="true" /> Example of completed work</p>
             <h4 id="passport-project">Campus Navigation Redesign</h4>
             <ul className="passport-skills" role="list" aria-label="Demonstrated skills">
               {skills.map((skill) => <li key={skill}>{skill}</li>)}

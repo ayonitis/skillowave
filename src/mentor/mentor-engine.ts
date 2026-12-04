@@ -11,6 +11,7 @@ export type MentorResponse = {
   code?: string
   next?: string
   project?: boolean
+  projectId?: string
 }
 
 const normalization: MentorResponse = {
@@ -82,6 +83,7 @@ const frontendCareer: MentorResponse = {
 }
 
 const courseRegistration: MentorResponse = {
+  projectId: 'course-registration',
   heading: 'Project idea: Student Course Registration System',
   intro: 'Design a small enrollment system so a student can register for courses and see their enrollments. Use fictional records while applying concepts from Database Management Systems.',
   steps: [
@@ -96,6 +98,7 @@ const courseRegistration: MentorResponse = {
 }
 
 const campusProject: MentorResponse = {
+  projectId: 'campus-navigation',
   heading: 'Project idea: Make campus directions interactive',
   intro: 'Build on Campus Navigation Redesign by letting a first-time visitor choose a destination and read directions without relying on the map alone.',
   steps: [
@@ -206,6 +209,7 @@ export function answerPrompt(prompt: string, mode: MentorMode): MentorResponse {
     if (selected?.id === 'course-registration') return courseRegistration
     if (selected) return {
       heading: 'Plan ' + selected.title,
+      projectId: selected.id,
       intro: selected.objective,
       steps: ['Review ' + selected.prerequisites.join(', ') + '.', ...selected.steps.slice(0, 3), 'Budget ' + selected.effort.join('–') + ' hours.'],
       next: 'Start by drafting the first deliverable: ' + selected.deliverables[0] + '.',

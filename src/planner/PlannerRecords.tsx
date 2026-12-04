@@ -2,6 +2,7 @@ import { isRoadmapDate, roadmapSessionPrefix, validateRoadmapSession, workloadFo
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { student } from '../dashboard/data'
+import { useUnsavedDraft } from '../workspace/unsaved-draft'
 import { courseName, type Assignment, type Course, type Exam, type PlannerData, type RecordKind, type StudySession } from './planner-data'
 import './planner-records.css'
 
@@ -139,6 +140,8 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
   const dialog = useRef<HTMLDialogElement>(null)
   const dialogTitle = useId()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [dirty, setDirty] = useState(false)
+  useUnsavedDraft(dirty)
   const cancelDelete = useRef<HTMLButtonElement>(null)
   const deleteTrigger = useRef<HTMLButtonElement>(null)
   const course = kind === 'courses' ? data.courses.find(record => record.id === id) : undefined
@@ -202,6 +205,7 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
       <h2 id={dialogTitle}>{id ? 'Edit ' : 'Add '}{singular}</h2>
       {fromRoadmap && <p>Review your roadmap activity and choose a session time before saving.</p>}
       <form onSubmit={submit} onInput={event => {
+        setDirty(true)
         if (scheduleError) setScheduleError('')
         const field = event.target
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setCustomValidity('')
@@ -217,7 +221,7 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
             {kind === 'sessions' && <label>Session topic<input name="title" required maxLength={120} defaultValue={session?.title ?? roadmap?.title} /></label>}
             <CourseField courses={data.courses} courseId={(assignment ?? exam ?? session)?.courseId} independent={kind === 'sessions'} />
             <label>{kind === 'assignments' ? 'Due date' : kind === 'exams' ? 'Exam date' : 'Session date'}
-              <input type="date" name="date" required min={fromRoadmap ? "1900-01-01" : undefined} max={fromRoadmap ? "9998-12-31" : undefined} defaultValue={(assignment ?? exam ?? session)?.date ?? date} onChange={fromRoadmap ? event => setReviewDate(event.currentTarget.value) : undefined} />
+              <input type="date" name="date" required min="1900-01-01" max="9998-12-31" defaultValue={(assignment ?? exam ?? session)?.date ?? date} onChange={fromRoadmap ? event => setReviewDate(event.currentTarget.value) : undefined} />
             </label>
           </>
         )}

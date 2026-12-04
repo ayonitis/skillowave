@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
 import { mondayOf, roadmapSessionPrefix, type RoadmapHandoff } from './roadmap-planning'
 import { PlannerEditor, PlannerRecords } from './PlannerRecords'
 import { PlannerSchedule } from './PlannerSchedule'
 import { PlanningOverview, StudyBudget } from './PlanningOverview'
-import { initialPlannerData, sampleWeek, type Exam, type PlannerRecord, type RecordKind, type StudySession } from './planner-data'
+import { sampleWeek, type Exam, type PlannerData, type PlannerRecord, type RecordKind, type StudySession } from './planner-data'
+import { loadPlannerDismissed, savePlannerDismissed } from './planner-storage'
 import './planner.css'
 
 const views = [
@@ -19,13 +20,14 @@ function upsert<T extends { id: string }>(records: T[], record: T) {
   return records.some(item => item.id === record.id) ? records.map(item => item.id === record.id ? record : item) : [...records, record]
 }
 
-export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoffConsumed, onScheduleChange }: { onExploreProjects: () => void; onAskMentor: (prompt: string) => void; handoff: RoadmapHandoff | null; onHandoffConsumed: () => void; onScheduleChange: (scheduled: Record<string, string>) => void }) {
+export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoffConsumed, onScheduleChange, data, setData }: { data: PlannerData; setData: Dispatch<SetStateAction<PlannerData>>; onExploreProjects: () => void; onAskMentor: (prompt: string) => void; handoff: RoadmapHandoff | null; onHandoffConsumed: () => void; onScheduleChange: (scheduled: Record<string, string>) => void }) {
   const [view, setView] = useState<(typeof views)[number]['id']>('overview')
   const [week, setWeek] = useState(sampleWeek)
-  const [data, setData] = useState(initialPlannerData)
   const [editor, setEditor] = useState<{ kind: RecordKind; id?: string; date: string; roadmap?: RoadmapHandoff } | null>(null)
-  const [dismissed, setDismissed] = useState<string[]>([])
+  const [dismissed, setDismissed] = useState(loadPlannerDismissed)
   const [message, setMessage] = useState('')
+
+  useEffect(() => savePlannerDismissed(dismissed), [dismissed])
 
   useEffect(() => {
     onScheduleChange(Object.fromEntries(data.sessions

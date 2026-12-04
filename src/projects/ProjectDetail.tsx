@@ -90,6 +90,8 @@ export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep
   const latestSubmission = useRef<HTMLDetailsElement>(null)
   const started = progress.status !== 'Not started'
   const inProgress = progress.status === 'In progress'
+  const checklistComplete = progress.completedSteps.length === project.steps.length
+  const canEditChecklist = inProgress || progress.status === 'Submitted' || progress.status === 'Feedback received'
   const feedback = progress.status === 'Feedback received' || progress.status === 'Completed'
   const campus = project.id === 'campus-navigation'
 
@@ -111,7 +113,7 @@ export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep
             <button type="button" className="button button-primary compact" onClick={onSubmit}>Submit project</button>
           </>}
           {progress.status === 'Submitted' && <button type="button" className="button button-primary compact" onClick={() => { onPreviewFeedback(); requestAnimationFrame(() => evaluation.current?.focus()) }}>View sample evaluation</button>}
-          {progress.status === 'Feedback received' && <button type="button" className="button button-primary compact" onClick={() => { onComplete(); requestAnimationFrame(() => careerEvidence.current?.focus()) }}>Mark project complete</button>}
+          {progress.status === 'Feedback received' && <button type="button" className="button button-primary compact" onClick={() => { onComplete(); requestAnimationFrame(() => careerEvidence.current?.focus()) }} disabled={!checklistComplete}>Mark project complete</button>}
           {progress.submissions.length > 0 && (
             <button type="button" className="button button-secondary compact" onClick={() => {
               if (latestSubmission.current) latestSubmission.current.open = true
@@ -134,11 +136,12 @@ export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep
           </section>
           <section className="project-workspace-section" ref={roadmap} tabIndex={-1} aria-labelledby="project-roadmap-title">
             <h2 id="project-roadmap-title">Project roadmap</h2>
+            {progress.status === 'Feedback received' && !checklistComplete && <p>Finish the checklist before marking the project complete. Sample feedback does not verify the work.</p>}
             <p>{progress.completedSteps.length} of {project.steps.length} steps completed{!started ? ' · Start the project to track your progress.' : ''}</p>
             <progress className="project-workspace-progress" max={project.steps.length} value={progress.completedSteps.length} aria-label="Project steps completed" />
             <ol className="project-workspace-steps" role="list">
               {project.steps.map((step, index) => (
-                <li key={step}><label><input type="checkbox" checked={progress.completedSteps.includes(index)} disabled={!inProgress} onChange={() => onToggleStep(index)} />{step}</label></li>
+                <li key={step}><label><input type="checkbox" checked={progress.completedSteps.includes(index)} disabled={!canEditChecklist} onChange={() => onToggleStep(index)} />{step}</label></li>
               ))}
             </ol>
           </section>
