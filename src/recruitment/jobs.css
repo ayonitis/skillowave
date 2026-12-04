@@ -126,3 +126,5 @@
   .recruitment-results, .recruitment-detail-grid { grid-template-columns: minmax(0, 1fr); }
   .recruitment-detail-aside { grid-row: 1; }
 }
+.recruitment-mark img { width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
+.recruitment-detail-copy a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand); }

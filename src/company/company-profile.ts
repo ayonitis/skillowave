@@ -1,4 +1,4 @@
-import { activeAccount, type CompanyAccount } from '../auth/auth-store'
+import { activeAccount, registeredCompanyName, type CompanyAccount } from '../auth/auth-store'
 
 export const companyLogoTypes = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'] as const
 export const companyLogoMaxBytes = 256 * 1024
@@ -247,5 +247,25 @@ export function publicCompanyProfile(profile: CompanyProfile) {
     linkedin: validOrEmpty('linkedin', profile.linkedin),
     socialLinks: socialLinksFrom(profile.socialLinks),
     verification: profile.verification,
+  }
+}
+
+export function publicCompanyById(id: string) {
+  const name = registeredCompanyName(id)
+  if (!name) return
+  const stored = readProfileRecord(id)
+  const logo = cleanText(stored.logo)
+  return {
+    id,
+    companyName: validOrEmpty('companyName', stored.companyName) || name,
+    logo: logoIsValid(logo) ? logo : '',
+    industry: validOrEmpty('industry', stored.industry),
+    companySize: validOrEmpty('companySize', stored.companySize),
+    location: validOrEmpty('location', stored.location),
+    about: validOrEmpty('about', stored.about),
+    website: validOrEmpty('website', stored.website),
+    linkedin: validOrEmpty('linkedin', stored.linkedin),
+    socialLinks: socialLinksFrom(stored.socialLinks),
+    verification: loadVerification(id),
   }
 }

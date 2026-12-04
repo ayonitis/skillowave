@@ -5,8 +5,10 @@ import { ApplicationFlow } from './ApplicationFlow'
 import { Applications } from './Applications'
 import { JobBoard } from './JobBoard'
 import { JobDetails } from './JobDetails'
-import { applicationsPath, jobs, jobsPath } from './jobs'
-import { hasSubmitted, loadSavedJobs, recruitmentStorageKey, toggleSavedJob } from './recruitment-state'
+import { loadJobCatalog } from './job-catalog'
+import { companyJobsStorageKey } from './company-jobs'
+import { applicationsPath, jobsPath } from './jobs'
+import { hasSubmitted, loadSavedJobs, recruitmentStorageKey, sharedApplicationsKey, toggleSavedJob } from './recruitment-state'
 
 export function recruitmentPathFromLocation(path: string) {
   const clean = path.replace(/\/$/, '')
@@ -37,17 +39,23 @@ export function RecruitmentPage({ path, account, skills, passport }: {
   passport: Passport
 }) {
   const [savedIds, setSavedIds] = useState(loadSavedJobs)
+  const [{ jobs, companies }, setCatalog] = useState(loadJobCatalog)
   const [saveError, setSaveError] = useState('')
   const route = recruitmentPathFromLocation(path)
 
   useEffect(() => {
     function restoreBookmarks(event: PageTransitionEvent) {
-      if (event.persisted) setSavedIds(loadSavedJobs())
+      if (event.persisted) {
+        setSavedIds(loadSavedJobs())
+        setCatalog(loadJobCatalog())
+      }
     }
 
     function syncBookmarks(event: StorageEvent) {
-      if (event.storageArea === localStorage && (event.key === studentKey(recruitmentStorageKey) || event.key === null)) {
-        setSavedIds(loadSavedJobs())
+      if (event.storageArea !== localStorage) return
+      if (event.key === studentKey(recruitmentStorageKey) || event.key === null) setSavedIds(loadSavedJobs())
+      if (event.key === null || event.key === companyJobsStorageKey || event.key === sharedApplicationsKey || event.key.startsWith('skillowave.company.')) {
+        setCatalog(loadJobCatalog())
       }
     }
 
@@ -69,13 +77,13 @@ export function RecruitmentPage({ path, account, skills, passport }: {
   }
   const bookmarkError = saveError && <p className="workspace-placeholder" role="alert">{saveError}</p>
 
-  if (route?.page === 'applications') return <Applications applicationId={route.id || undefined} />
+  if (route?.page === 'applications') return <Applications jobs={jobs} companies={companies} applicationId={route.id || undefined} />
   if (route?.page === 'board' || route?.page === 'saved') {
-    return <>{bookmarkError}<JobBoard savedIds={savedIds} onToggleSave={save} savedOnly={route.page === 'saved'} /></>
+    return <>{bookmarkError}<JobBoard jobs={jobs} companies={companies} savedIds={savedIds} onToggleSave={save} savedOnly={route.page === 'saved'} /></>
   }
   if (route?.page === 'detail' || route?.page === 'apply') {
     const job = jobs.find(item => item.id === route.id)
-    if (job && route.page === 'apply') return <ApplicationFlow job={job} account={account} />
+    if (job && route.page === 'apply') return <ApplicationFlow job={job} company={companies[job.companyId]} account={account} />
     if (job) {
       const evidence = Object.fromEntries<ComponentProps<typeof JobDetails>['evidence'][string]>(job.requiredSkills.map(requirement => {
         const skill = skills.find(item => normalizedSkill(item.name) === normalizedSkill(requirement))
@@ -87,7 +95,7 @@ export function RecruitmentPage({ path, account, skills, passport }: {
         const developing = recorded?.status === 'Developing' || hasSupportingWork || (account.id === demoStudentId && skill?.status === 'Developing')
         return [requirement, confirmed ? 'Demonstrated' : developing ? 'Developing' : 'Not yet evidenced']
       }))
-      return <>{bookmarkError}<JobDetails job={job} saved={savedIds.includes(job.id)} onToggleSave={() => save(job.id)} applied={hasSubmitted(job.id)} evidence={evidence} /></>
+      return <>{bookmarkError}<JobDetails job={job} company={companies[job.companyId]} saved={savedIds.includes(job.id)} onToggleSave={() => save(job.id)} applied={hasSubmitted(job.id)} evidence={evidence} /></>
     }
   }
   return (

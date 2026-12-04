@@ -35,7 +35,7 @@ export function DemoSettings({ onOpenPrivacy }: { onOpenPrivacy: () => void }) {
       </div>
       <dialog ref={dialog} className="overview-project-dialog" aria-labelledby="demo-reset-title">
         <h2 id="demo-reset-title">Restore the starting demo?</h2>
-        <p>This clears this browser’s Skillowave planner, conversations, submissions, progress, sharing choices, job bookmarks, and demo application records.</p>
+        <p>This clears this browser’s Skillowave planner, conversations, submissions, progress, sharing choices, job bookmarks, and private sample application records. Applications already submitted to company vacancies remain in your history.</p>
         {error && <p role="alert">Browser storage could not be cleared.</p>}
         <form method="dialog" className="overview-dialog-actions">
           <button className="button button-secondary compact" autoFocus>Cancel</button>

@@ -1,21 +1,21 @@
 import { ArrowRight, Bookmark, BriefcaseBusiness, MapPin, Search } from 'lucide-react'
 import { useState } from 'react'
 import {
-  applicationsPath, companies, employmentTypes, experienceLevels, formatJobDate, isClosed,
-  jobs, jobsPath, workplaces, type Job, type JobCompany,
+  applicationsPath, employmentTypes, experienceLevels, formatJobDate, isClosed,
+  jobsPath, workplaces, type Job, type JobCompany,
 } from './jobs'
 import './jobs.css'
 
 const distinct = (values: string[]) => [...new Set(values)].sort()
-const filterFields = [
+const filtersFor = (jobs: Job[], companies: Record<string, JobCompany>) => [
   { key: 'employmentType', label: 'Employment type', choices: employmentTypes },
   { key: 'workplace', label: 'Workplace', choices: workplaces },
   { key: 'location', label: 'Location', choices: distinct(jobs.map(job => job.location)) },
   { key: 'experienceLevel', label: 'Experience level', choices: experienceLevels },
-  { key: 'field', label: 'Industry / field', choices: distinct(jobs.map(job => job.field)) },
+  { key: 'field', label: 'Industry / field', choices: distinct(jobs.map(job => companies[job.companyId]?.industry || job.field).filter(Boolean)) },
 ] as const
 
-type Filters = Partial<Record<(typeof filterFields)[number]['key'], string>>
+type Filters = Partial<Record<(ReturnType<typeof filtersFor>)[number]['key'], string>>
 type JobTab = 'browse' | 'saved' | 'applications'
 
 const tabs = [
@@ -35,15 +35,14 @@ export function JobNavigation({ active }: { active: JobTab }) {
 }
 
 export function CompanyMark({ company }: { company: JobCompany }) {
-  return <span aria-hidden="true" className="recruitment-mark">{company.initials}</span>
+  return <span aria-hidden="true" className="recruitment-mark">{company.logo ? <img src={company.logo} alt="" /> : company.initials}</span>
 }
 
 export function SkillTags({ skills }: { skills: string[] }) {
   return <ul role="list" className="recruitment-skills">{skills.map(skill => <li key={skill}>{skill}</li>)}</ul>
 }
 
-function JobCard({ job, saved, onToggleSave }: { job: Job; saved: boolean; onToggleSave: () => void }) {
-  const company = companies[job.companyId]
+function JobCard({ job, company, saved, onToggleSave }: { job: Job; company: JobCompany; saved: boolean; onToggleSave: () => void }) {
   const closed = isClosed(job)
   const href = jobsPath + '/' + job.id
   return (
@@ -90,7 +89,9 @@ function closingWithin(job: Job, days: number) {
   return !isClosed(job) && job.deadline <= until.toLocaleDateString('sv-SE')
 }
 
-export function JobBoard({ savedIds, onToggleSave, savedOnly = false }: {
+export function JobBoard({ jobs, companies, savedIds, onToggleSave, savedOnly = false }: {
+  jobs: Job[]
+  companies: Record<string, JobCompany>
   savedIds: string[]
   onToggleSave: (id: string) => void
   savedOnly?: boolean
@@ -99,18 +100,20 @@ export function JobBoard({ savedIds, onToggleSave, savedOnly = false }: {
   const [filters, setFilters] = useState<Filters>({})
   const [deadline, setDeadline] = useState('')
 
+  const filterFields = filtersFor(jobs, companies)
   const terms = query.toLowerCase().trim().split(/\s+/).filter(Boolean)
   const hasFilters = Boolean(query || deadline || Object.values(filters).some(Boolean))
   const visible = jobs.filter(job => {
-    if (savedOnly && !savedIds.includes(job.id)) return false
-    if (filterFields.some(({ key }) => filters[key] && job[key] !== filters[key])) return false
+    const company = companies[job.companyId]
+    if (!company || (savedOnly && !savedIds.includes(job.id))) return false
+    if (!savedOnly && job.source === 'company' && isClosed(job)) return false
+    if (filterFields.some(({ key }) => filters[key] && (key === 'field' ? company.industry || job.field : job[key]) !== filters[key])) return false
     if (deadline === 'open' && isClosed(job)) return false
     if (deadline === 'closed' && !isClosed(job)) return false
     if (deadline === '7' || deadline === '30') {
       if (!closingWithin(job, Number(deadline))) return false
     }
-    const company = companies[job.companyId]
-    const searchable = [job.title, company.name, job.description, job.field, job.location, ...job.requiredSkills, ...job.preferredSkills].join(' ').toLowerCase()
+    const searchable = [job.title, company.name, job.description, company.industry, job.field, job.location, ...job.requiredSkills, ...job.preferredSkills].join(' ').toLowerCase()
     return terms.every(term => searchable.includes(term))
   })
 
@@ -126,7 +129,7 @@ export function JobBoard({ savedIds, onToggleSave, savedOnly = false }: {
         <p className="recruitment-eyebrow">Student workspace <span> / </span> Job Recruitment</p>
         <h1>{savedOnly ? 'Saved jobs' : 'Find your next role'}</h1>
         <p>{savedOnly ? 'Revisit bookmarked vacancies, including ones that have since closed.' : 'Explore internships and jobs, then choose the work you want to share when you apply.'}</p>
-        <p className="recruitment-demo">Demo vacancies from fictional employers</p>
+        <p className="recruitment-demo">Browser-local vacancies and fictional samples</p>
       </header>
       <JobNavigation active={savedOnly ? 'saved' : 'browse'} />
       <section className="recruitment-filters" aria-label="Find vacancies">
@@ -163,7 +166,7 @@ export function JobBoard({ savedIds, onToggleSave, savedOnly = false }: {
       <p className="recruitment-count" role="status">{visible.length} {visible.length === 1 ? 'vacancy' : 'vacancies'}</p>
       {visible.length ? (
         <ul role="list" className="recruitment-results">
-          {visible.map(job => <JobCard key={job.id} job={job} saved={savedIds.includes(job.id)} onToggleSave={() => onToggleSave(job.id)} />)}
+          {visible.map(job => <JobCard key={job.id} job={job} company={companies[job.companyId]} saved={savedIds.includes(job.id)} onToggleSave={() => onToggleSave(job.id)} />)}
         </ul>
       ) : (
         <section className="recruitment-empty">

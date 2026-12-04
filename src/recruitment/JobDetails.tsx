@@ -1,17 +1,17 @@
 import { ArrowLeft, Bookmark, BriefcaseBusiness, MapPin } from 'lucide-react'
 import { CompanyMark, SkillTags } from './JobBoard'
-import { applicationsPath, companies, formatJobDate, isClosed, jobsPath, type Job } from './jobs'
+import { applicationsPath, formatJobDate, isClosed, jobsPath, type Job, type JobCompany } from './jobs'
 
 type EvidenceLabel = 'Demonstrated' | 'Developing' | 'Not yet evidenced'
 
-export function JobDetails({ job, saved, onToggleSave, applied, evidence }: {
+export function JobDetails({ job, company, saved, onToggleSave, applied, evidence }: {
   job: Job
+  company: JobCompany
   saved: boolean
   onToggleSave: () => void
   applied: boolean
   evidence: Record<string, EvidenceLabel>
 }) {
-  const company = companies[job.companyId]
   const closed = isClosed(job)
   return (
     <div className="recruitment-page recruitment-details">
@@ -40,12 +40,10 @@ export function JobDetails({ job, saved, onToggleSave, applied, evidence }: {
             <h2 id="job-requirements">What you’ll bring</h2>
             <h3>Required skills</h3>
             <SkillTags skills={job.requiredSkills} />
-            <h3>Preferred skills</h3>
-            <SkillTags skills={job.preferredSkills} />
-            <h3>Education</h3>
-            <p>{job.education}</p>
-            <h3>Experience</h3>
-            <p>{job.experience}</p>
+            {job.preferredSkills.length > 0 && <><h3>Preferred skills</h3><SkillTags skills={job.preferredSkills} /></>}
+            {!!job.requirements?.length && <><h3>Requirements</h3><ul className="recruitment-bullets">{job.requirements.map(item => <li key={item}>{item}</li>)}</ul></>}
+            {job.education && <><h3>Education</h3><p>{job.education}</p></>}
+            {job.experience && <><h3>Experience</h3><p>{job.experience}</p></>}
           </section>
           <section aria-labelledby="job-evidence">
             <h2 id="job-evidence">Your skill evidence</h2>
@@ -61,7 +59,12 @@ export function JobDetails({ job, saved, onToggleSave, applied, evidence }: {
           </section>
           <section aria-labelledby="job-company">
             <h2 id="job-company">About {company.name}</h2>
-            <p>{company.summary}</p>
+            <p>{company.summary || 'This company has not added an overview yet.'}</p>
+            {(company.companySize || company.location) && <p>{[company.companySize && company.companySize + ' employees', company.location].filter(Boolean).join(' · ')}</p>}
+            {(company.website || company.linkedin) && <ul className="recruitment-bullets">
+              {company.website && <li><a href={company.website} target="_blank" rel="noreferrer">Company website</a></li>}
+              {company.linkedin && <li><a href={company.linkedin} target="_blank" rel="noreferrer">Company LinkedIn</a></li>}
+            </ul>}
           </section>
         </div>
         <aside className="recruitment-detail-aside" aria-labelledby="job-application">
@@ -69,7 +72,7 @@ export function JobDetails({ job, saved, onToggleSave, applied, evidence }: {
           <dl>
             <div><dt>Posted</dt><dd><time dateTime={job.postedDate}>{formatJobDate(job.postedDate)}</time></dd></div>
             <div><dt>Deadline</dt><dd><time dateTime={job.deadline}>{formatJobDate(job.deadline)}</time></dd></div>
-            <div><dt>Industry / field</dt><dd>{job.field}</dd></div>
+            <div><dt>Industry / field</dt><dd>{company.industry || job.field || 'Not listed'}</dd></div>
             {job.compensation && <div><dt>Compensation</dt><dd>{job.compensation}</dd></div>}
             {job.openings && <div><dt>Openings</dt><dd>{job.openings}</dd></div>}
           </dl>

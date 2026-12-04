@@ -5,13 +5,13 @@ import { loadPassport } from '../passport/passport-storage'
 import { useUnsavedDraft } from '../workspace/unsaved-draft'
 import { ApplicationStatus } from './Applications'
 import { applicationMaterialGroups, PacketPreview } from './ApplicationMaterials'
-import { applicationsPath, companies, formatJobDate, isClosed, jobsPath, type Job } from './jobs'
+import { applicationsPath, formatJobDate, isClosed, jobsPath, type Job, type JobCompany } from './jobs'
 import { loadApplications, loadDrafts, saveDraft, submitApplication, type ApplicationDraft, type ApplicationPacket } from './recruitment-state'
 import './applications.css'
 
 const steps = ['Student information', 'Materials to share', 'Motivation and questions', 'Review and submit']
 
-export function ApplicationFlow({ job, account }: { job: Job; account: StudentAccount }) {
+export function ApplicationFlow({ job, company, account }: { job: Job; company: JobCompany; account: StudentAccount }) {
   const [passport] = useState(loadPassport)
   const [draft, setDraft] = useState<ApplicationDraft>(() => loadDrafts()[job.id] ?? {
     step: 0, name: passport.profile.name || account.name, email: passport.profile.email || account.email,
@@ -27,7 +27,6 @@ export function ApplicationFlow({ job, account }: { job: Job; account: StudentAc
   const draftRevision = useRef(0)
   useUnsavedDraft(unsaved)
 
-  const company = companies[job.companyId]
   const vacancyPath = jobsPath + '/' + job.id
   const groups = applicationMaterialGroups(account, passport, draft.email)
   const materials = groups.flatMap(group => group.materials).filter(item => draft.selected.includes(item.id))
@@ -105,7 +104,9 @@ export function ApplicationFlow({ job, account }: { job: Job; account: StudentAc
             <div><dt>Submitted on</dt><dd>{formatJobDate(existing.submittedAt)}</dd></div>
             <div><dt>Status</dt><dd><ApplicationStatus status={existing.status} /></dd></div>
           </dl>
-          <p>Your demo application is saved in this browser. It has not been transmitted to a real employer.</p>
+          <p>{job.source === 'company'
+            ? 'Your application is available to the owning company account in this browser. No data is sent externally.'
+            : 'Your demo application is saved in this browser. It has not been transmitted to a real employer.'}</p>
           <div className="sw-application-actions">
             <a className="button button-primary compact" href={applicationsPath}>My Applications</a>
             <a className="button button-secondary compact" href={applicationsPath + '/' + existing.reference}>View application</a>
@@ -190,7 +191,7 @@ export function ApplicationFlow({ job, account }: { job: Job; account: StudentAc
                 <PacketPreview packet={packet} />
                 <label className="sw-application-check sw-application-privacy">
                   <input type="checkbox" required checked={confirmed} onChange={event => setConfirmed(event.currentTarget.checked)} />
-                  <span>I confirm that only the applicant name, selected materials, and responses shown above are included in this demo application. No information will be sent to a real employer.</span>
+                  <span>I confirm that only the applicant name, selected materials, and responses shown above are included in this demo application. {job.source === 'company' ? 'The owning company account can review this snapshot within this browser.' : 'This fictional employer does not receive the snapshot.'}</span>
                 </label>
               </>
             )}

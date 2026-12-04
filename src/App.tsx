@@ -1,10 +1,12 @@
+import { lazy, Suspense } from 'react'
 import { canLeaveWorkspaceDraft, permitAuthNavigation } from './workspace/unsaved-draft'
 import { activeAccount, scopeStudentStorage, sessionKey, signOut, type Account } from './auth/auth-store'
 import { AuthPage } from './auth/AuthPage'
-import { CompanyPortal } from './company/CompanyPortal'
 import { DashboardPage, workspacePageFromPath } from './dashboard/DashboardPage'
 import { jobsPath } from './recruitment/jobs'
 import { LandingPage } from './LandingPage'
+
+const CompanyPortal = lazy(() => import('./company/CompanyPortal').then(module => ({ default: module.CompanyPortal })))
 
 const base = import.meta.env.BASE_URL
 const companyPath = base + 'company'
@@ -83,7 +85,11 @@ export function resolveApplication() {
       permitAuthNavigation()
       window.location.replace(base + 'login')
     }
-    if (account.role === 'company') return <CompanyPortal account={account} section={path.slice(companyPath.length).replace(/^\//, '')} onSignOut={leave} />
+    if (account.role === 'company') return (
+      <Suspense fallback={<p role="status">Loading company workspace…</p>}>
+        <CompanyPortal account={account} section={path.slice(companyPath.length).replace(/^\//, '')} onSignOut={leave} />
+      </Suspense>
+    )
     if (studentRoute) {
       scopeStudentStorage(account)
       return <DashboardPage account={account} initialPage={studentRoute} onSignOut={leave} />

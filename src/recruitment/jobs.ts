@@ -6,7 +6,13 @@ export type JobCompany = {
   name: string
   initials: string
   summary: string
-  verification?: 'Not Verified' | 'Pending Verification' | 'Verified'
+  verification?: 'Not Verified' | 'Pending Verification' | 'Unverified' | 'Verification pending' | 'Verified'
+  logo?: string
+  industry?: string
+  location?: string
+  companySize?: string
+  website?: string
+  linkedin?: string
 }
 
 export type Job = {
@@ -21,6 +27,10 @@ export type Job = {
   postedDate: string
   deadline: string
   status: 'open' | 'closed'
+  lifecycle?: 'draft' | 'published' | 'closed'
+  createdAt?: string
+  updatedAt?: string
+  requirements?: string[]
   description: string
   responsibilities: string[]
   requiredSkills: string[]
@@ -143,7 +153,7 @@ export function formatJobDate(date: string) {
 }
 
 export function isClosed(job: Job) {
-  return job.status === 'closed' || job.deadline < new Date().toLocaleDateString('sv-SE')
+  return job.status === 'closed' || job.lifecycle === 'draft' || job.lifecycle === 'closed' || job.deadline < new Date().toLocaleDateString('sv-SE')
 }
 
 export const jobsPath = import.meta.env.BASE_URL + 'student/jobs'

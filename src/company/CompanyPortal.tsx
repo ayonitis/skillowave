@@ -1,9 +1,15 @@
 import { ArrowRight, BriefcaseBusiness, Building2, Compass, Fingerprint, LogOut, Menu, Settings, UsersRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { activeAccount, type CompanyAccount } from '../auth/auth-store'
+import { companyJobsStorageKey, loadCompanyJobs } from '../recruitment/company-jobs'
+import { loadCompanyApplications, sharedApplicationsKey } from '../recruitment/recruitment-state'
+import { isClosed } from '../recruitment/jobs'
+import { CompanyApplicants } from './CompanyApplicants'
+import { CompanyJobs } from './CompanyJobs'
 import { CompanyProfilePage } from './CompanyProfilePage'
 import { companyProfileCompletion, companyProfileKey, companyVerificationRequestKey, companyVerificationRequirements, loadCompanyProfile } from './company-profile'
 import './company.css'
+
 
 const links = [
   { id: '', label: 'Industry Hub', icon: Compass },
@@ -15,8 +21,6 @@ const links = [
 ]
 
 const future = {
-  jobs: { title: 'Job Posts', empty: 'No job posts yet', description: 'Future hiring tools will let your team publish internships and early-career opportunities from this workspace.' },
-  applicants: { title: 'Applicants', empty: 'No applications yet', description: 'Applications will appear here once postings can accept them. Your team will be able to review applicants in one place.' },
   talent: { title: 'Talent Discovery', empty: 'Talent search is planned', description: 'In a later milestone, explore demonstrated skills and project evidence that students have explicitly chosen to share.' },
 }
 
@@ -29,6 +33,8 @@ function CompanyHub({ account }: { account: CompanyAccount }) {
   const { complete, total } = companyProfileCompletion(profile)
   const requirements = companyVerificationRequirements(profile)
   const ready = requirements.filter(requirement => requirement.complete).length
+  const openJobs = loadCompanyJobs().filter(job => job.lifecycle === 'published' && !isClosed(job)).length
+  const applications = loadCompanyApplications().filter(application => application.status !== 'Withdrawn').length
 
   useEffect(() => {
     function refreshProfile() {
@@ -41,7 +47,7 @@ function CompanyHub({ account }: { account: CompanyAccount }) {
 
     function syncProfile(event: StorageEvent) {
       if (event.storageArea === localStorage && (
-        event.key === companyProfileKey(account.id) || event.key === companyVerificationRequestKey(account.id)
+        [companyProfileKey(account.id), companyVerificationRequestKey(account.id), companyJobsStorageKey, sharedApplicationsKey].some(key => key === event.key)
       )) refreshProfile()
     }
 
@@ -84,15 +90,15 @@ function CompanyHub({ account }: { account: CompanyAccount }) {
         <section className="company-panel" aria-labelledby="company-activity-heading">
           <h2 id="company-activity-heading">Recruitment activity</h2>
           <ul className="company-empty-list" role="list">
-            <li><BriefcaseBusiness size={18} aria-hidden="true" /><div><h3>Active job posts</h3><p>No job posts yet.</p></div></li>
-            <li><UsersRound size={18} aria-hidden="true" /><div><h3>Applications</h3><p>No applications yet.</p></div></li>
+            <li><BriefcaseBusiness size={18} aria-hidden="true" /><div><h3>Active job posts</h3><p>{openJobs ? openJobs + ' accepting applications' : 'No job posts yet.'}</p></div></li>
+            <li><UsersRound size={18} aria-hidden="true" /><div><h3>Applications</h3><p>{applications ? applications + ' active application' + (applications === 1 ? '' : 's') : 'No active applications yet.'}</p></div></li>
           </ul>
         </section>
       </div>
       <section className="company-next" aria-labelledby="company-next-heading">
         <h2 id="company-next-heading">Explore recruitment tools</h2>
         <div>
-          <a className="button button-secondary compact" href={href('jobs')}>Preview Job Posts <ArrowRight size={16} aria-hidden="true" /></a>
+          <a className="button button-secondary compact" href={href('jobs')}>Manage Job Posts <ArrowRight size={16} aria-hidden="true" /></a>
           <a className="button button-secondary compact" href={href('talent')}>Preview Talent Discovery <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       </section>
@@ -104,7 +110,7 @@ export function CompanyPortal({ account, section, onSignOut }: { account: Compan
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const current = links.find(link => link.id === section)
-  const upcoming = section === 'jobs' || section === 'applicants' || section === 'talent' ? future[section] : undefined
+  const upcoming = section === 'talent' ? future.talent : undefined
 
   return (
     <div className="company-shell">
@@ -151,6 +157,8 @@ export function CompanyPortal({ account, section, onSignOut }: { account: Compan
         <main id="company-main" className="company-main" tabIndex={-1}>
           {section === '' && <CompanyHub account={account} />}
           {section === 'profile' && <CompanyProfilePage account={account} />}
+          {section === 'jobs' && <CompanyJobs account={account} />}
+          {section === 'applicants' && <CompanyApplicants account={account} />}
           {upcoming && (
             <>
               <header className="company-intro">

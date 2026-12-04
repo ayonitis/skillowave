@@ -47,6 +47,11 @@ function records(): RecordWithCredentials[] {
   } catch { return [] }
 }
 
+export function registeredCompanyName(id: string) {
+  const account = records().find(item => item.id === id)
+  return account?.role === 'company' ? account.companyName : undefined
+}
+
 function publicAccount(record: RecordWithCredentials): Account {
   const { salt, digest, ...account } = record
   void salt
