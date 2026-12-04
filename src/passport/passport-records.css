@@ -1,0 +1,41 @@
+.passport-records { display: grid; gap: 22px; min-width: 0; }
+.passport-records-header { display: flex; align-items: start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.passport-records-header h2 { font-size: clamp(1.5rem, 3vw, 2.2rem); font-weight: 680; letter-spacing: -.04em; line-height: 1.12; }
+.passport-records-header p { max-width: 65ch; margin-top: 6px; color: var(--color-muted); line-height: 1.56; }
+.passport-record-group h3 { font-size: 1.06rem; font-weight: 680; padding: 0 0 8px; border-bottom: 1px solid var(--color-line); }
+.passport-record-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 8px; border-bottom: 1px solid var(--color-line); }
+.passport-record-row details, .passport-record-item { min-width: 0; overflow-wrap: anywhere; }
+.passport-record-row details[open] { padding-bottom: 17px; }
+.passport-record-row summary { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; min-height: 44px; padding: 7px 0; cursor: pointer; font-weight: 650; list-style: none; }
+.passport-record-row summary svg { flex: none; color: var(--color-brand); }
+.passport-record-row details[open] summary svg { transform: rotate(90deg); }
+.passport-record-row summary::-webkit-details-marker { display: none; }
+.passport-record-row p, .passport-record-row dd { font-size: .91rem; color: var(--color-muted); line-height: 1.55; }
+.passport-record-row dl { display: grid; gap: 9px; margin-top: 12px; }
+.passport-record-row dt { font-size: .84rem; font-weight: 690; }
+.passport-record-row ul { display: grid; gap: 8px; margin-top: 6px; }
+.passport-record-badge { display: inline-flex; border-radius: 5px; padding: 3px 7px; background: #e6ede5; color: var(--color-brand); font-weight: 650; font-size: .76rem; }
+.passport-record-badge[data-status="Demonstrated"] { background: #dceadf; }
+.passport-record-badge[data-status="Interested"] { background: #f2ebd9; color: #594122; }
+.passport-record-edit, .passport-record-link { display: inline-flex; align-items: center; min-height: 44px; color: var(--color-brand); font-size: .88rem; font-weight: 670; text-align: left; }
+.passport-record-edit:hover, .passport-record-link:hover { text-decoration: underline; text-underline-offset: 3px; }
+.passport-record-empty { padding: 11px 0; font-size: .88rem; line-height: 1.52; color: var(--color-muted); }
+.passport-record-dialog { width: min(500px, calc(100% - 28px)); max-height: calc(100svh - 28px); overflow: auto; margin: auto; border: 1px solid var(--color-line); border-radius: 11px; padding: clamp(15px, 3vw, 23px); color: var(--color-ink); background: var(--color-sheet); }
+.passport-record-dialog::backdrop { background: #16282780; }
+.passport-record-dialog h3 { font-size: 1.4rem; font-weight: 690; letter-spacing: -.03em; }
+.passport-record-form { display: grid; gap: 11px; margin-top: 13px; }
+.passport-record-form label { display: grid; min-width: 0; gap: 3px; font-weight: 650; font-size: .88rem; }
+.passport-record-form :is(input, select, textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 6px 9px; border: 1px solid #8b9d91; border-radius: 6px; color: var(--color-ink); background: var(--color-sheet); font-weight: 450; }
+.passport-record-form input[type="file"] { overflow: hidden; }
+.passport-record-form textarea { resize: vertical; }
+.passport-record-form small { font-weight: 480; color: var(--color-muted); overflow-wrap: anywhere; }
+.passport-record-form p[role="alert"] { color: #733326; font-size: .88rem; }
+.passport-record-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 7px; }
+.passport-record-actions button { white-space: normal; }
+.passport-record-item { padding-block: 10px; }
+.passport-record-item h3 { font-weight: 680; }
+@media (max-width: 420px) {
+  .passport-records { gap: 17px; }
+  .passport-record-row { gap: 5px; }
+}
+.passport-record-file { overflow-wrap: anywhere; color: var(--color-muted); font-size: .88rem; }

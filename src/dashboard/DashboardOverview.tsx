@@ -1,4 +1,4 @@
-import { ArrowRight, CalendarDays, FolderOpen, Map, MessageCircle, Route } from 'lucide-react'
+import { ArrowRight, CalendarDays, Fingerprint, FolderOpen, Map, MessageCircle, Route } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { learning, project, roadmap, student, tasks, weekItems, type WorkspacePage } from './data'
 import { PrototypeFigure } from '../components/ProjectShowcase'
@@ -174,9 +174,10 @@ const quickActions = [
   { page: 'mentor', label: 'Ask AI Mentor', Icon: MessageCircle },
   { page: 'projects', label: 'Explore Projects', Icon: FolderOpen },
   { page: 'roadmap', label: 'View Career Roadmap', Icon: Route },
+  { page: 'passport', label: 'Career Passport', Icon: Fingerprint },
 ] as const
 
-export function DashboardOverview({ onNavigate, onOpenProject, projectActivity }: { onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
+export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence }: { evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
   return (
     <div className="dashboard-overview">
       <header className="overview-welcome">
@@ -204,6 +205,10 @@ export function DashboardOverview({ onNavigate, onOpenProject, projectActivity }
           <RoadmapPreview />
         </div>
       </div>
+      <Panel id="dashboard-passport" title="Career evidence">
+        <p>{evidence.projects} completed {evidence.projects === 1 ? 'project' : 'projects'} · {evidence.skills} {evidence.skills === 1 ? 'skill' : 'skills'} with supporting evidence</p>
+        <button type="button" className="button button-secondary compact" onClick={() => onNavigate('passport')}>Open Career Passport</button>
+      </Panel>
       <UpcomingTasks />
     </div>
   )

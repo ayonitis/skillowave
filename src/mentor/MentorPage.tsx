@@ -72,7 +72,7 @@ function MessagePair({ turn, onComplete, onProject }: { turn: MentorTurn; onComp
   )
 }
 
-export function MentorPage({ handoff }: { handoff: MentorHandoff | null }) {
+export function MentorPage({ handoff, onOpenPassport }: { handoff: MentorHandoff | null; onOpenPassport: () => void }) {
   const [history, setHistory] = useState(loadConversations)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [mode, setMode] = useState<MentorMode>('tutor')
@@ -227,6 +227,7 @@ export function MentorPage({ handoff }: { handoff: MentorHandoff | null }) {
           ) : <p className="mentor-rail-note">Conversations will appear here after your first message.</p>}
         </details>
         <StudentContext />
+        <button type="button" className="button button-secondary compact mentor-new" onClick={onOpenPassport}>Open Career Passport</button>
       </aside>
       <section className="mentor-work" aria-labelledby="mentor-heading">
         <div className={active ? 'mentor-intro mentor-active' : 'mentor-intro'}>

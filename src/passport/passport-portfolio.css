@@ -1,0 +1,161 @@
+.passport-portfolio,
+.passport-growth { min-width: 0; }
+
+.passport-portfolio-section + .passport-portfolio-section { margin-top: clamp(26px, 5vw, 51px); }
+
+.passport-portfolio-header h2,
+.passport-growth h2 {
+  color: var(--color-ink);
+  font-size: clamp(1.4rem, 3vw, 2rem);
+  font-weight: 680;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+}
+
+.passport-portfolio-header > p,
+.passport-growth > p,
+.passport-portfolio-empty {
+  margin-top: 7px;
+  color: var(--color-muted);
+  font-size: .9rem;
+  line-height: 1.6;
+}
+
+.passport-portfolio-list,
+.passport-growth-list {
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.passport-portfolio-list { border-top: 1px solid var(--color-line); }
+
+.passport-project-entry {
+  display: grid;
+  gap: 15px;
+  min-width: 0;
+  border-bottom: 1px solid var(--color-line);
+  padding: 18px 0;
+}
+
+.passport-project-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 7px 12px;
+  min-width: 0;
+}
+
+.passport-project-title h3 {
+  color: var(--color-ink);
+  font-size: 1.12rem;
+  font-weight: 680;
+  line-height: 1.35;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+
+.passport-project-status {
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: #e6ede4;
+  color: var(--color-brand);
+  font-size: .74rem;
+  font-weight: 675;
+}
+
+.passport-project-status[data-status="Completed"] { background: #dbe9df; }
+.passport-project-status[data-status="Feedback received"] { background: #f4ead7; color: #614819; }
+
+.passport-project-entry p,
+.passport-project-entry dd {
+  color: var(--color-muted);
+  font-size: .875rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.passport-project-entry > div > p { margin-top: 5px; }
+
+.passport-project-facts {
+  display: grid;
+  gap: 7px 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.passport-project-facts dt,
+.passport-evidence-meta dt {
+  color: var(--color-ink);
+  font-size: .8rem;
+  font-weight: 670;
+}
+
+.passport-project-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 14px; }
+
+.passport-project-actions label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 40px;
+  color: var(--color-muted);
+  font-size: .82rem;
+  font-weight: 625;
+}
+
+.passport-project-actions input { width: 16px; height: 16px; flex: none; accent-color: var(--color-brand); }
+
+.passport-project-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  color: var(--color-brand);
+  font-size: .82rem;
+  font-weight: 685;
+  text-align: left;
+}
+
+.passport-project-action:hover { text-decoration: underline; text-underline-offset: 3px; }
+.passport-project-action svg { flex: none; }
+
+.passport-featured-list { border: 1px solid var(--color-line); border-radius: 9px; background: var(--color-sheet); }
+.passport-featured-list .passport-project-entry { padding-inline: clamp(12px, 3vw, 22px); }
+.passport-featured-list > li:last-child .passport-project-entry { border-bottom: 0; }
+
+.passport-evidence-details {
+  border: 1px solid var(--color-line);
+  border-radius: 7px;
+  background: var(--color-sheet);
+}
+.passport-evidence-details summary { min-height: 42px; padding: 10px 12px; color: var(--color-brand); font-size: .83rem; font-weight: 680; cursor: pointer; }
+.passport-evidence-content { display: grid; gap: 11px; padding: 0 12px 12px; }
+.passport-evidence-content section + section { padding-top: 10px; border-top: 1px solid var(--color-line); }
+.passport-evidence-content h4 { margin-bottom: 4px; font-size: .84rem; color: var(--color-ink); font-weight: 680; }
+.passport-evidence-meta { display: grid; gap: 6px; }
+
+.passport-growth-list { position: relative; padding-inline-start: 20px; border-inline-start: 1px solid var(--color-line); }
+.passport-growth-event { position: relative; display: grid; grid-template-columns: minmax(8.2rem, .24fr) minmax(0, 1fr); gap: 5px 17px; padding: 0 0 19px; }
+.passport-growth-event::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -25px;
+  inset-block-start: 6px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--color-brand);
+  box-shadow: 0 0 0 3px var(--color-paper);
+}
+.passport-growth-event[data-undated]::before { border: 1px solid var(--color-muted); background: var(--color-paper); }
+.passport-growth-event time,
+.passport-growth-event .passport-growth-undated { color: var(--color-brand); font-size: .81rem; font-weight: 650; white-space: nowrap; }
+.passport-growth-event .passport-growth-undated { color: var(--color-muted); }
+.passport-growth-event h3 { color: var(--color-ink); font-size: .98rem; font-weight: 680; line-height: 1.35; overflow-wrap: anywhere; }
+.passport-growth-event p { margin-top: 5px; color: var(--color-muted); font-size: .86rem; line-height: 1.5; overflow-wrap: anywhere; }
+.passport-growth-event .passport-project-action { min-height: 35px; }
+
+@media (max-width: 530px) {
+  .passport-growth-event { grid-template-columns: minmax(0, 1fr); }
+  .passport-project-facts { grid-template-columns: minmax(0, 1fr); }
+}

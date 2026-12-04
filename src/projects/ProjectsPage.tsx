@@ -5,11 +5,12 @@ import { ProjectSubmission } from './ProjectSubmission'
 import { projects } from './project-data'
 import { getProgress, type ProjectActivity, type ProjectProgress, type ProjectSubmissionRecord } from './project-state'
 
-export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMentor }: {
+export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMentor, onOpenPassport }: {
   projectId?: string
   activity: ProjectActivity
   onOpen: (id?: string) => void
   onUpdate: (id: string, update: (progress: ProjectProgress) => ProjectProgress) => void
+  onOpenPassport: () => void
   onAskMentor: (prompt: string, mode: 'tutor' | 'project') => void
 }) {
   const [submissionFor, setSubmissionFor] = useState<string | null>(null)
@@ -73,7 +74,7 @@ export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMento
               onSubmit={() => { setSubmissionFor(project.id); focusContent() }}
               onPreviewFeedback={() => onUpdate(project.id, previous => ({ ...previous, status: 'Feedback received' }))}
               onComplete={() => onUpdate(project.id, previous => ({ ...previous, status: 'Completed', completedAt: new Date().toISOString() }))}
-              onAskMentor={onAskMentor} />
+              onAskMentor={onAskMentor} onOpenPassport={onOpenPassport} />
           )}
         </div>
       )}

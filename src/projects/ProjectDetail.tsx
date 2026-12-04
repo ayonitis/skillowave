@@ -4,6 +4,7 @@ import { PrototypeFigure } from '../components/ProjectShowcase'
 import type { Project } from './project-data'
 import type { Ref } from 'react'
 import type { ProjectProgress, ProjectSubmissionRecord } from './project-state'
+import { sampleReviewerNote } from './project-evaluation'
 import './project-detail.css'
 
 const rubric = [
@@ -47,7 +48,8 @@ function SubmissionFacts({ record }: { record: ProjectSubmissionRecord }) {
   )
 }
 
-function SampleEvaluation({ campus, panelRef }: { campus: boolean; panelRef: Ref<HTMLElement> }) {
+function SampleEvaluation({ projectId, panelRef }: { projectId: string; panelRef: Ref<HTMLElement> }) {
+  const campus = projectId === 'campus-navigation'
   return (
     <section className="project-workspace-section project-workspace-feedback" ref={panelRef} tabIndex={-1} aria-labelledby="project-feedback-title">
       <p className="project-workspace-kicker">Simulated sample feedback</p>
@@ -60,7 +62,7 @@ function SampleEvaluation({ campus, panelRef }: { campus: boolean; panelRef: Ref
       <h3>Areas for improvement</h3>
       <p>{campus ? 'Make accessible routes easier to find on narrow screens and explain why you chose each navigation pattern.' : 'Include a repeatable test case for an edge condition and explain how you verified the result.'}</p>
       <h3>Sample reviewer note</h3>
-      <blockquote>{campus ? 'Your navigation flow is easy to understand, and the layout demonstrates good attention to usability. Consider improving mobile navigation and explaining how your design decisions address the original problem.' : 'The example covers the main workflow. A short explanation of the decisions behind it would make the work easier for another student to understand and reproduce.'}</blockquote>
+      <blockquote>{sampleReviewerNote(projectId)}</blockquote>
       <h3>Suggested next step</h3>
       <p>{campus ? 'Walk through the prototype on a small screen and document one change that would improve the experience.' : 'Document one test case, what you expected to happen, and what you learned from the result.'}</p>
     </section>
@@ -76,10 +78,11 @@ type ProjectDetailProps = {
   onSubmit: () => void
   onPreviewFeedback: () => void
   onComplete: () => void
+  onOpenPassport: () => void
   onAskMentor: (prompt: string, mode: 'tutor' | 'project') => void
 }
 
-export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep, onSubmit, onPreviewFeedback, onComplete, onAskMentor }: ProjectDetailProps) {
+export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep, onSubmit, onPreviewFeedback, onComplete, onAskMentor, onOpenPassport }: ProjectDetailProps) {
   const roadmap = useRef<HTMLElement>(null)
   const evaluation = useRef<HTMLElement>(null)
   const careerEvidence = useRef<HTMLElement>(null)
@@ -155,7 +158,7 @@ export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep
               </ol>
             </section>
           )}
-          {feedback && <SampleEvaluation campus={campus} panelRef={evaluation} />}
+          {feedback && <SampleEvaluation projectId={project.id} panelRef={evaluation} />}
         </div>
 
         <div className="project-workspace-column">
@@ -196,7 +199,8 @@ export function ProjectDetail({ project, progress, onBack, onStart, onToggleStep
                 <div><dt>Project evidence</dt><dd>{project.deliverables.join(', ')}</dd></div>
                 <div><dt>Submission and feedback</dt><dd>{progress.submissions.length} local submission{progress.submissions.length === 1 ? '' : 's'} and simulated sample evaluation</dd></div>
               </dl>
-              <p>In a future Career Passport, you could choose to share projects, supporting evidence, and feedback from your work.</p>
+              <p>This completed work is eligible for your Career Passport. You choose whether to share it.</p>
+              <button type="button" className="button button-secondary compact" onClick={onOpenPassport}>Open Career Passport</button>
             </section>
           )}
         </div>

@@ -34,3 +34,7 @@ Open `/mentor`, select **Ask AI Mentor** in the dashboard or planner, or choose 
 ## Mini-Projects demo
 
 Open `/projects` to browse the sample catalog or open a project detail directly, for example `/projects/campus-navigation`. Progress, written evidence, links, and selected filenames are saved in this browser when available. File contents are never uploaded or retained. Evaluations are prewritten samples. Static hosts should serve `index.html` for the catalog and nested project URLs.
+
+## Career Passport demo
+
+Open `/passport` from the workspace or `/passport/cv` for private CV and portfolio previews. The Passport reuses project and submission activity. Profile edits, student-added credentials, and privacy choices stay in this browser. Employer previews only show selected information. Simulated share references do not resolve to a public page, and evidence files are never uploaded. Use **Print CV / Save PDF** to open the browser print dialog.
