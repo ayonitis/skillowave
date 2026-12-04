@@ -2,6 +2,8 @@ import { ArrowRight, CalendarDays, FolderOpen, Map, MessageCircle, Route } from 
 import { useRef, useState, type ReactNode } from 'react'
 import { learning, project, roadmap, student, tasks, weekItems, type WorkspacePage } from './data'
 import { PrototypeFigure } from '../components/ProjectShowcase'
+import { projects } from '../projects/project-data'
+import type { ProjectProgress } from '../projects/project-state'
 import './dashboard-overview.css'
 
 function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -62,23 +64,28 @@ function LearningProgress() {
   )
 }
 
-function ActiveProject() {
+function ActiveProject({ activity, onOpen }: { activity: ProjectProgress; onOpen: () => void }) {
   const preview = useRef<HTMLDialogElement>(null)
+  const stepCount = projects.find(item => item.id === 'campus-navigation')?.steps.length ?? 0
+  const progress = stepCount ? Math.round(activity.completedSteps.length / stepCount * 100) : 0
+  const stage = activity.status === 'In progress' ? project.stage : activity.status
 
   return (
-    <Panel id="active-projects" title="Active mini-projects">
+    <Panel id="active-projects" title={activity.status === 'Completed' ? 'Recent mini-project' : 'Active mini-projects'}>
       <div className="overview-project-name">
         <Map size={21} aria-hidden="true" />
         <div><h3>{project.name}</h3><p>{project.objective}</p></div>
       </div>
       <div className="overview-meter">
-        <div><strong>{project.stage}</strong><span>{project.progress}% complete</span></div>
-        <Progress label={project.name + ' progress'} value={project.progress} />
+        <div><strong>{stage}</strong><span>{progress}% of steps complete</span></div>
+        <Progress label={project.name + ' progress'} value={progress} />
       </div>
-      <dl className="overview-details">
-        <div><dt>Next deliverable</dt><dd>{project.deliverable}</dd></div>
-        <div><dt>Estimated effort remaining</dt><dd>{project.effort}</dd></div>
-      </dl>
+      {activity.status === 'In progress' && (
+        <dl className="overview-details">
+          <div><dt>Next deliverable</dt><dd>{project.deliverable}</dd></div>
+          <div><dt>Estimated effort remaining</dt><dd>{project.effort}</dd></div>
+        </dl>
+      )}
       <button className="button button-secondary compact" type="button" onClick={() => preview.current?.showModal()}>
         Open project preview
       </button>
@@ -94,6 +101,10 @@ function ActiveProject() {
         <p className="overview-next"><strong>Next deliverable</strong> {project.deliverable}</p>
         <form method="dialog">
           <button className="button button-primary compact" type="submit" autoFocus>Close preview</button>
+          <button className="button button-secondary compact" type="button" onClick={() => {
+            preview.current?.close()
+            onOpen()
+          }}>Open project workspace</button>
         </form>
       </dialog>
     </Panel>
@@ -165,7 +176,7 @@ const quickActions = [
   { page: 'roadmap', label: 'View Career Roadmap', Icon: Route },
 ] as const
 
-export function DashboardOverview({ onNavigate }: { onNavigate: (id: WorkspacePage) => void }) {
+export function DashboardOverview({ onNavigate, onOpenProject, projectActivity }: { onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
   return (
     <div className="dashboard-overview">
       <header className="overview-welcome">
@@ -185,7 +196,7 @@ export function DashboardOverview({ onNavigate }: { onNavigate: (id: WorkspacePa
         <div className="overview-work">
           <p className="overview-kicker"><CalendarDays size={16} aria-hidden="true" /> Learn and build</p>
           <WeeklyOverview />
-          <ActiveProject />
+          <ActiveProject activity={projectActivity} onOpen={onOpenProject} />
         </div>
         <div className="overview-growth">
           <p className="overview-kicker"><Route size={16} aria-hidden="true" /> Prove and connect</p>

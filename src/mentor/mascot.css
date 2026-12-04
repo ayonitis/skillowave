@@ -1,0 +1,72 @@
+.mentor-mascot {
+  display: block;
+  max-width: 100%;
+  flex: none;
+  overflow: visible;
+}
+.mentor-mascot-shadow { fill: #203d32; opacity: .11; }
+.mentor-mascot-fin { fill: #44786b; }
+.mentor-mascot-fin-mark { fill: none; stroke: #e8b85c; stroke-width: 2.6; stroke-linecap: round; }
+.mentor-mascot-case { fill: var(--color-brand, #24574f); stroke: #203d32; stroke-width: 1.4; }
+.mentor-mascot-face { fill: #172f2a; }
+.mentor-mascot-rim { fill: none; stroke: #5c8b7d; stroke-width: 1.7; stroke-linecap: round; opacity: .65; }
+.mentor-mascot-pin { fill: #e8b85c; }
+.mentor-mascot-eye { fill: #deeedf; transform-box: fill-box; transform-origin: center; }
+.mentor-mascot-gaze { transform-origin: 65px 54px; transition: transform .28s ease; }
+.mentor-mascot-smile, .mentor-mascot-happy-eyes, .mentor-mascot-thinking-mouth {
+  fill: none;
+  stroke: #deeedf;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+.mentor-mascot-happy-eyes, .mentor-mascot-thinking-mouth, .mentor-mascot-dots { opacity: 0; }
+.mentor-mascot-body { transform-origin: 64px 70px; }
+.mentor-mascot[data-state="idle"] .mentor-mascot-body { animation: mentor-mascot-breathe 6.5s ease-in-out infinite; }
+.mentor-mascot[data-state="idle"] .mentor-mascot-eye { animation: mentor-mascot-blink 16s linear infinite; }
+.mentor-mascot[data-state="attention"] .mentor-mascot-gaze { transform: translateY(3px) scaleY(1.14); }
+.mentor-mascot[data-state="typing"] .mentor-mascot-gaze { transform: translate(4px, 3px) scaleY(1.09); }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-gaze { transform: translate(4px, -3px) scaleY(.78); }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-eye { animation: mentor-mascot-ponder 2.3s ease-in-out infinite; }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-dots,
+.mentor-mascot[data-state="thinking"] .mentor-mascot-thinking-mouth { opacity: 1; }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-smile { opacity: 0; }
+.mentor-mascot-dots circle { fill: #b47b27; }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-dots circle { animation: mentor-mascot-thought 1.65s ease-in-out infinite; }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-dots circle:nth-child(2) { animation-delay: .2s; }
+.mentor-mascot[data-state="thinking"] .mentor-mascot-dots circle:nth-child(3) { animation-delay: .4s; }
+.mentor-mascot[data-state="responding"] .mentor-mascot-gaze { transform: scaleY(1.16); }
+.mentor-mascot[data-state="responding"] .mentor-mascot-body { animation: mentor-mascot-reply .45s ease-out; }
+.mentor-mascot[data-state="success"] .mentor-mascot-gaze { opacity: 0; }
+.mentor-mascot[data-state="success"] .mentor-mascot-happy-eyes { opacity: 1; }
+.mentor-mascot[data-state="success"] .mentor-mascot-body { animation: mentor-mascot-success .56s ease-out; }
+
+@keyframes mentor-mascot-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+@keyframes mentor-mascot-blink {
+  0%, 18%, 20%, 51%, 53%, 72%, 74%, 100% { transform: scaleY(1); }
+  19%, 52%, 73% { transform: scaleY(.13); }
+}
+@keyframes mentor-mascot-ponder {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(1.5px); }
+}
+@keyframes mentor-mascot-thought {
+  0%, 65%, 100% { opacity: .4; }
+  30% { opacity: 1; }
+}
+@keyframes mentor-mascot-reply {
+  0%, 100% { transform: rotate(0); }
+  45% { transform: rotate(-4deg); }
+}
+@keyframes mentor-mascot-success {
+  0%, 100% { transform: translateY(0) rotate(0); }
+  42% { transform: translateY(-4px) rotate(4deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mentor-mascot[data-state] .mentor-mascot-body,
+  .mentor-mascot[data-state] .mentor-mascot-eye,
+  .mentor-mascot[data-state] .mentor-mascot-dots circle { animation: none; }
+  .mentor-mascot-gaze { transition: none; }
+}

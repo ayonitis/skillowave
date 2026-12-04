@@ -18,7 +18,7 @@ function upsert<T extends { id: string }>(records: T[], record: T) {
   return records.some(item => item.id === record.id) ? records.map(item => item.id === record.id ? record : item) : [...records, record]
 }
 
-export function PlannerPage({ onExploreProjects }: { onExploreProjects: () => void }) {
+export function PlannerPage({ onExploreProjects, onAskMentor }: { onExploreProjects: () => void; onAskMentor: (prompt: string) => void }) {
   const [view, setView] = useState<(typeof views)[number]['id']>('overview')
   const [week, setWeek] = useState(sampleWeek)
   const [data, setData] = useState(initialPlannerData)
@@ -81,7 +81,7 @@ export function PlannerPage({ onExploreProjects }: { onExploreProjects: () => vo
           <PlanningOverview data={data} week={week} dismissed={dismissed} onAccept={scheduleSuggestion} onDismiss={id => {
             setDismissed(previous => [...previous, id])
             setMessage('Suggestion dismissed.')
-          }} onOpenSchedule={() => setView('schedule')} onExploreProjects={onExploreProjects} />
+          }} onOpenSchedule={() => setView('schedule')} onExploreProjects={onExploreProjects} onAskMentor={onAskMentor} />
         ) : view === 'schedule' ? (
           <PlannerSchedule data={data} week={week} onWeekChange={setWeek} onStudyEdit={(id, date) => openEditor('sessions', id, date)} />
         ) : (

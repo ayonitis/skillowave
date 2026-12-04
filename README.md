@@ -26,3 +26,11 @@ Open `/dashboard` from the Vite URL, or choose **Open demo dashboard** from the 
 ## Academic Planner
 
 Open `/planner` directly or select **Academic Planner** in the student workspace. The planner starts on a fictional sample week. Changes to courses, deadlines, exams, and study sessions stay in memory while the workspace is open and reset on reload. Recommendations use local rules and only create study sessions when accepted. Static hosts should serve `index.html` for both workspace routes.
+
+## AI Mentor demo
+
+Open `/mentor`, select **Ask AI Mentor** in the dashboard or planner, or choose **AI Mentor** from the workspace navigation. Responses are scripted, use fictional student context, and make no external requests. Finished conversations are stored in the current browser. Attachment uploads are a demo affordance.
+
+## Mini-Projects demo
+
+Open `/projects` to browse the sample catalog or open a project detail directly, for example `/projects/campus-navigation`. Progress, written evidence, links, and selected filenames are saved in this browser when available. File contents are never uploaded or retained. Evaluations are prewritten samples. Static hosts should serve `index.html` for the catalog and nested project URLs.

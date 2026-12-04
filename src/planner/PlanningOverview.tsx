@@ -66,9 +66,9 @@ function makeSuggestion(data: PlannerData, week: string, dismissed: string[]): S
   }
 }
 
-export function PlanningOverview({ data, week, dismissed, onAccept, onDismiss, onOpenSchedule, onExploreProjects }: {
+export function PlanningOverview({ data, week, dismissed, onAccept, onDismiss, onOpenSchedule, onExploreProjects, onAskMentor }: {
   data: PlannerData; week: string; dismissed: string[]; onAccept: (session: Suggestion) => void; onDismiss: (id: string) => void
-  onOpenSchedule: () => void; onExploreProjects: () => void
+  onOpenSchedule: () => void; onExploreProjects: () => void; onAskMentor: (prompt: string) => void
 }) {
   const suggestion = makeSuggestion(data, week, dismissed)
 
@@ -89,6 +89,9 @@ export function PlanningOverview({ data, week, dismissed, onAccept, onDismiss, o
             </div>
           </>
         ) : <p className="planner-suggestion-time">No more suggestions for this week.</p>}
+        <button className="planner-text-action" type="button" onClick={() => onAskMentor(
+          suggestion ? 'Help me plan a study session for this task: ' + suggestion.title + '.' : 'Help me plan study time for Database Management Systems.',
+        )}>Ask AI Mentor <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
       <section className="planner-panel planner-project" aria-labelledby="planner-project-title">
         <div className="planner-panel-heading"><BookOpen size={19} aria-hidden="true" /><h2 id="planner-project-title">From coursework to project work</h2></div>
@@ -100,7 +103,7 @@ export function PlanningOverview({ data, week, dismissed, onAccept, onDismiss, o
           <div><dt>Estimated effort</dt><dd>3 hours</dd></div>
           <div><dt>Relevant skills</dt><dd>Data modeling, SQL, and relational constraints</dd></div>
         </dl>
-        <button className="planner-text-action" type="button" onClick={onExploreProjects}>Preview project discovery <ArrowRight size={16} aria-hidden="true" /></button>
+        <button className="planner-text-action" type="button" onClick={onExploreProjects}>Open suggested project <ArrowRight size={16} aria-hidden="true" /></button>
       </section>
     </div>
   )

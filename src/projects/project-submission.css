@@ -1,0 +1,22 @@
+.project-submission { width: min(100%, 900px); min-width: 0; margin-inline: auto; padding: clamp(22px, 3vw, 42px) clamp(16px, 3.4vw, 50px) 40px; color: var(--color-ink); }
+.project-submission-header { margin-bottom: 24px; }
+.project-submission-step { color: var(--color-brand); font-size: .75rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.project-submission h1 { margin-top: 4px; font-size: clamp(1.45rem, 3vw, 2rem); font-weight: 680; letter-spacing: -.04em; }
+.project-submission-header p:last-child { margin-top: 7px; max-width: 68ch; color: var(--color-muted); font-size: .9rem; }
+.project-submission-form > fieldset, .project-submission-review { margin-bottom: 16px; min-width: 0; border: 1px solid var(--color-line); border-radius: 9px; background: var(--color-sheet); padding: clamp(13px, 2.5vw, 21px); }
+.project-submission-form legend { padding-inline: 6px; font-size: .9rem; font-weight: 690; }
+.project-submission-fields { display: grid; gap: 14px; }
+.project-submission-field { display: grid; gap: 4px; min-width: 0; }
+.project-submission-field label { font-size: .85rem; font-weight: 650; }
+.project-submission-fields :is(input, textarea) { width: 100%; min-width: 0; min-height: 44px; padding: 8px 10px; border: 1px solid #8b9d91; border-radius: 6px; color: var(--color-ink); background: var(--color-sheet); font-weight: 480; }
+.project-submission-fields textarea { resize: vertical; }
+.project-submission-fields input[type="file"] { overflow: hidden; }
+.project-submission-fields input::file-selector-button { margin-inline-end: 8px; padding: 3px 7px; border: 0; border-radius: 3px; background: #e5eee6; color: var(--color-brand); font: inherit; font-weight: 650; cursor: pointer; }
+.project-submission-fields :is(small, output) { color: var(--color-muted); font-size: .75rem; font-weight: 500; overflow-wrap: anywhere; }
+.project-submission-fields output { color: var(--color-brand); }
+.project-submission-review dl { display: grid; gap: 13px; }
+.project-submission-review dt { font-size: .85rem; font-weight: 690; }
+.project-submission-review dd { margin-top: 3px; color: var(--color-muted); font-size: .9rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.project-submission-error { margin-bottom: 12px; padding: 10px 12px; border-inline-start: 3px solid #985649; background: #f9ece6; color: #733326; font-size: .85rem; }
+.project-submission-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.project-submission-actions .button { white-space: normal; }
