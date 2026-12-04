@@ -1,6 +1,11 @@
 import { useEffect } from 'react'
 
 const drafts = new Set<symbol>()
+let authNavigation = false
+
+export function permitAuthNavigation() {
+  authNavigation = true
+}
 
 export function useUnsavedDraft(dirty: boolean) {
   useEffect(() => {
@@ -8,6 +13,7 @@ export function useUnsavedDraft(dirty: boolean) {
     const id = Symbol()
     drafts.add(id)
     function warn(event: BeforeUnloadEvent) {
+      if (authNavigation) return
       event.preventDefault()
       event.returnValue = ''
     }

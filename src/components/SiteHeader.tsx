@@ -8,7 +8,7 @@ const links = [
   ['For Students', '#career-passport'],
 ]
 
-export function SiteHeader({ onLogin }: { onLogin: () => void }) {
+export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
@@ -35,8 +35,8 @@ export function SiteHeader({ onLogin }: { onLogin: () => void }) {
             ))}
           </nav>
           <div className="account-actions">
-            <button className="login-link" type="button" onClick={onLogin}>Login</button>
-            <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'dashboard'}>Start building</a>
+            <a className="login-link" href={import.meta.env.BASE_URL + 'login'}>Login</a>
+            <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'register'}>Start building</a>
           </div>
         </div>
       </div>

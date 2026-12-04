@@ -46,13 +46,13 @@ export function IndustryConnection() {
         <div className="milestone-intro">
           <p className="section-label">Industry ecosystem demo</p>
           <h2 id="industry-heading">Connecting students with industry</h2>
-          <p>Explore fictional company briefs, internships, and mentorship opportunities to see how coursework could connect to industry practice.</p>
+          <p>Explore fictional vacancies and practice sharing your project evidence in a job application.</p>
           <ol className="industry-path" role="list" aria-label="Path from student work to industry">
             <li>Student projects</li>
             <li>Demonstrated skills</li>
             <li>Industry opportunities</li>
           </ol>
-          <a className="button button-secondary compact industry-demo-link" href={import.meta.env.BASE_URL + 'industry'}>Explore the Industry Hub demo</a>
+          <a className="button button-secondary compact industry-demo-link" href={import.meta.env.BASE_URL + 'student/jobs'}>Explore Job Recruitment</a>
         </div>
         <ul className="opportunity-list" role="list">
           {opportunities.map(({ name, icon: Icon }) => (
@@ -88,7 +88,7 @@ export function ClosingInvitation() {
         <h2 id="closing-heading">Your next opportunity starts with what you build today.</h2>
         <div>
           <p>Connect your education to practical experience, demonstrable skills, and a future you’re ready for.</p>
-          <a className="button closing-button" href={import.meta.env.BASE_URL + 'dashboard'}>Start building with Skillowave</a>
+          <a className="button closing-button" href={import.meta.env.BASE_URL + 'register'}>Start building with Skillowave</a>
         </div>
       </div>
     </section>

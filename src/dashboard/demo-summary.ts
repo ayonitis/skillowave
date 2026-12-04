@@ -1,5 +1,4 @@
 import { courseName, fallsInWeek, fixedSchedule, formatDate, sampleWeek, type PlannerData } from '../planner/planner-data'
-import { opportunities } from '../industry/industry-data'
 import { student } from './data'
 import type { Profile } from '../passport/passport-data'
 
@@ -40,8 +39,4 @@ export function weeklyWorkload(data: PlannerData, projectCompleted = false): Wor
 
   return items.filter(item => fallsInWeek(item.date, sampleWeek)).sort((left, right) => left.date.localeCompare(right.date))
     .map(item => ({ ...item, due: formatDate(item.date) }))
-}
-
-export function careerOpportunity(role: string) {
-  return opportunities.find(item => item.career === role)
 }

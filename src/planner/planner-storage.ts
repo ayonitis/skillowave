@@ -1,3 +1,4 @@
+import { studentStorage } from '../auth/auth-store'
 import { initialPlannerData, type Assignment, type Course, type Exam, type PlannerData, type StudySession } from './planner-data'
 import { isRoadmapDate } from './roadmap-planning'
 
@@ -48,7 +49,7 @@ function readList<T extends { id: string }>(value: unknown, validate: (item: unk
 
 function read(key: string): unknown {
   try {
-    return JSON.parse(localStorage.getItem(key) ?? 'null')
+    return JSON.parse(studentStorage.getItem(key) ?? 'null')
   } catch {
     return null
   }
@@ -56,7 +57,7 @@ function read(key: string): unknown {
 
 function write(key: string, value: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    studentStorage.setItem(key, JSON.stringify(value))
   } catch {
     // The planner remains usable for the current session.
   }

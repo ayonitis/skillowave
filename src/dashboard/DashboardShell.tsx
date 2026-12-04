@@ -1,5 +1,5 @@
 import {
-  Bell, BookOpen, Building2, CalendarDays, ChevronDown, ChevronRight, Compass, FolderKanban,
+  Bell, BookOpen, BriefcaseBusiness, CalendarDays, ChevronDown, ChevronRight, Compass, FolderKanban,
   LayoutDashboard, Menu, MessagesSquare, Search, Settings, UserRound, X,
   type LucideIcon,
 } from 'lucide-react'
@@ -16,7 +16,7 @@ const pageIcons: Record<WorkspacePage, LucideIcon> = {
   roadmap: Compass,
   passport: BookOpen,
   portfolio: UserRound,
-  industry: Building2,
+  jobs: BriefcaseBusiness,
   settings: Settings,
 }
 
@@ -61,7 +61,7 @@ function Sidebar({ page, onNavigate, onClose, student }: NavigationProps & { onC
   )
 }
 
-export function DashboardShell({ children, page, onNavigate, student, notifications }: NavigationProps & { children: ReactNode; student: ReturnType<typeof workspaceStudent>; notifications: { id: string; title: string; detail: string }[] }) {
+export function DashboardShell({ children, page, onNavigate, student, notifications, onSignOut }: NavigationProps & { children: ReactNode; onSignOut: () => void; student: ReturnType<typeof workspaceStudent>; notifications: { id: string; title: string; detail: string }[] }) {
   const [panel, setPanel] = useState<Panel | null>(null)
   const [query, setQuery] = useState('')
   const [drawerOpen, setDrawerOpen] = useState(false)
@@ -200,6 +200,7 @@ export function DashboardShell({ children, page, onNavigate, student, notificati
                 <p>{student.institution} · {student.department}</p>
                 <p>{student.semester} · Demo student</p>
                 <button type="button" onClick={() => navigate('settings')}>Settings</button>
+                <button type="button" onClick={onSignOut}>Sign out</button>
                 <a href={import.meta.env.BASE_URL}>Back to Skillowave home</a>
               </section>
             )}

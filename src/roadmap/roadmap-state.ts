@@ -1,3 +1,4 @@
+import { studentStorage } from '../auth/auth-store'
 import { hasProjectEvidence, type EvidenceProject, type PassportSkill } from '../passport/passport-data'
 import { careerRoles, type CareerRole, type RoleSkill } from './roadmap-catalog'
 
@@ -19,7 +20,7 @@ function record(value: unknown): Record<string, unknown> {
 
 export function loadRoadmap(): RoadmapState {
   try {
-    const saved = record(JSON.parse(localStorage.getItem(storageKey) ?? '{}'))
+    const saved = record(JSON.parse(studentStorage.getItem(storageKey) ?? '{}'))
     const storedProgress = record(saved.progress)
     const progress: RoadmapState['progress'] = {}
     for (const role of careerRoles) {
@@ -40,7 +41,7 @@ export function loadRoadmap(): RoadmapState {
 
 export function saveRoadmap(state: RoadmapState) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(state))
+    studentStorage.setItem(storageKey, JSON.stringify(state))
   } catch {
     // Roadmap progress remains available in memory if storage is unavailable.
   }

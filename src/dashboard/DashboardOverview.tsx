@@ -4,7 +4,7 @@ import { learning, project, type WorkspacePage } from './data'
 import { PrototypeFigure } from '../components/ProjectShowcase'
 import { projects } from '../projects/project-data'
 import type { ProjectProgress } from '../projects/project-state'
-import type { careerOpportunity, weeklyWorkload, workspaceStudent } from './demo-summary'
+import type { weeklyWorkload, workspaceStudent } from './demo-summary'
 import './dashboard-overview.css'
 
 function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -176,7 +176,7 @@ const quickActions = [
   { page: 'passport', label: 'Career Passport', Icon: Fingerprint },
 ] as const
 
-export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence, roadmap, student, workload, onCompleteTask, opportunity, onOpenOpportunity }: { student: ReturnType<typeof workspaceStudent>; workload: Workload; onCompleteTask: CompleteTask; opportunity: ReturnType<typeof careerOpportunity>; onOpenOpportunity: (id: string) => void; roadmap: RoadmapSummary; evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
+export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence, roadmap, student, workload, onCompleteTask }: { student: ReturnType<typeof workspaceStudent>; workload: Workload; onCompleteTask: CompleteTask; roadmap: RoadmapSummary; evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
   return (
     <div className="dashboard-overview">
       <header className="overview-welcome">
@@ -209,11 +209,9 @@ export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, 
         <button type="button" className="button button-secondary compact" onClick={() => onNavigate('passport')}>Open Career Passport</button>
       </Panel>
       <UpcomingTasks workload={workload} onComplete={onCompleteTask} />
-      <Panel id="dashboard-industry" title="Explore industry">
-        <p>{opportunity ? opportunity.title + ' · Fictional listing connected to your target role.' : 'Browse sample challenges and opportunities related to your career interests.'}</p>
-        <button type="button" className="button button-secondary compact" onClick={() => opportunity ? onOpenOpportunity(opportunity.id) : onNavigate('industry')}>
-          {opportunity ? 'View sample opportunity' : 'Open Industry Hub'}
-        </button>
+      <Panel id="dashboard-jobs" title="Job Recruitment">
+        <p>Explore demo vacancies, save roles that interest you, and practice applying with your Career Passport evidence.</p>
+        <button type="button" className="button button-secondary compact" onClick={() => onNavigate('jobs')}>Browse jobs</button>
       </Panel>
     </div>
   )

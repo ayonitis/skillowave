@@ -1,3 +1,4 @@
+import { studentStorage } from '../auth/auth-store'
 import { challenges, opportunities } from './industry-data'
 
 export type IndustryActivity = {
@@ -17,7 +18,7 @@ const allowedIds: Record<keyof IndustryActivity, Set<string>> = {
 
 export function loadIndustryActivity(): IndustryActivity {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+    const raw: unknown = JSON.parse(studentStorage.getItem(storageKey) ?? '{}')
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return empty
     const stored = raw as Record<string, unknown>
     const ids = (key: keyof IndustryActivity) => {
@@ -32,7 +33,7 @@ export function loadIndustryActivity(): IndustryActivity {
 
 export function saveIndustryActivity(activity: IndustryActivity) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(activity))
+    studentStorage.setItem(storageKey, JSON.stringify(activity))
   } catch {
     // Industry activity remains available in memory if storage is unavailable.
   }

@@ -175,7 +175,7 @@ export function PassportSharing({ profile, skills, projects, achievements, shari
       </div>
       <section className="passport-sharing-settings" aria-labelledby="passport-discovery-heading">
         <h3 id="passport-discovery-heading">Talent Discovery</h3>
-        <p>Opt in to list your selected sections in the local Industry Hub preview. Disabling or revoking sharing removes your profile from the results. No information is published.</p>
+        <p>Save your opt-in preference for the Talent Discovery preview. Job applications have their own sharing choices. No information is published.</p>
         <label className="passport-share-choice">
           <input type="checkbox" disabled={!sharing.enabled} checked={sharing.enabled && sharing.discoverable}
             onChange={event => onChange({ ...sharing, discoverable: event.currentTarget.checked })} />

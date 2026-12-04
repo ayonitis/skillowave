@@ -1,3 +1,4 @@
+import { activeAccount, demoStudentId, studentStorage } from '../auth/auth-store'
 import { achievementKinds, cvSections, defaultPassport, safeWebAddress, shareSections, skillCategories, type Achievement, type Passport, type Profile, type Sharing, type Skill } from './passport-data'
 
 export const passportStorageKey = 'skillowave.passport.v1'
@@ -26,9 +27,11 @@ function flags<K extends string>(keys: readonly K[], value: unknown, fallback: R
 function profileFrom(value: unknown): Profile {
   const saved = record(value)
   const { profile } = defaultPassport
+  const account = activeAccount()
+  const defaultName = account?.role === 'student' && account.id !== demoStudentId ? account.name : profile.name
   const website = text(saved.website)
   return {
-    name: text(saved.name, profile.name), institution: text(saved.institution, profile.institution),
+    name: text(saved.name, defaultName), institution: text(saved.institution, profile.institution),
     department: text(saved.department, profile.department), semester: text(saved.semester, profile.semester),
     career: text(saved.career, profile.career), intro: text(saved.intro, profile.intro),
     email: text(saved.email), website: safeWebAddress(website) ? website : '',
@@ -64,7 +67,7 @@ function sharingFrom(value: unknown): Sharing {
 
 export function loadPassport(): Passport {
   try {
-    const saved = record(JSON.parse(localStorage.getItem(passportStorageKey) ?? '{}'))
+    const saved = record(JSON.parse(studentStorage.getItem(passportStorageKey) ?? '{}'))
     return {
       profile: profileFrom(saved.profile), updatedAt: date(saved.updatedAt), featured: strings(saved.featured),
       skills: Array.isArray(saved.skills) ? saved.skills.filter(isSkill) : [],
@@ -72,13 +75,13 @@ export function loadPassport(): Passport {
       sharing: sharingFrom(saved.sharing), cv: flags(cvSections, saved.cv, defaultPassport.cv),
     }
   } catch {
-    return defaultPassport
+    return { ...defaultPassport, profile: profileFrom(null) }
   }
 }
 
 export function savePassport(passport: Passport) {
   try {
-    localStorage.setItem(passportStorageKey, JSON.stringify(passport))
+    studentStorage.setItem(passportStorageKey, JSON.stringify(passport))
   } catch {
     // The passport remains usable in memory when storage is unavailable.
   }

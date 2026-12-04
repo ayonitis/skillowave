@@ -1,3 +1,4 @@
+import { studentStorage } from '../auth/auth-store'
 import { projects } from './project-data'
 
 export type ProjectStatus = 'Not started' | 'In progress' | 'Submitted' | 'Feedback received' | 'Completed'
@@ -71,7 +72,7 @@ function isProgress(value: unknown, steps: number): value is ProjectProgress {
 
 export function loadProjectActivity(): ProjectActivity {
   try {
-    const raw: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
+    const raw: unknown = JSON.parse(studentStorage.getItem(storageKey) ?? '{}')
     if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return initial
     const records = raw as Record<string, unknown>
     const result = { ...initial }
@@ -87,7 +88,7 @@ export function loadProjectActivity(): ProjectActivity {
 
 export function saveProjectActivity(activity: ProjectActivity) {
   try {
-    localStorage.setItem(storageKey, JSON.stringify(activity))
+    studentStorage.setItem(storageKey, JSON.stringify(activity))
   } catch {
     // Progress still works in memory if browser storage is unavailable.
   }

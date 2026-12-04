@@ -1,3 +1,4 @@
+import { studentStorage } from '../auth/auth-store'
 import type { MentorMode } from './mentor-engine'
 
 export const modes = [
@@ -41,7 +42,7 @@ function isConversation(value: unknown): value is Conversation {
 
 export function loadConversations(): Conversation[] {
   try {
-    const data: unknown = JSON.parse(localStorage.getItem(storageKey) ?? '[]')
+    const data: unknown = JSON.parse(studentStorage.getItem(storageKey) ?? '[]')
     return Array.isArray(data) ? data.filter(isConversation) : []
   } catch {
     return []
@@ -51,7 +52,7 @@ export function loadConversations(): Conversation[] {
 export function persistConversations(conversations: Conversation[]) {
   try {
     const finished = conversations.map(entry => ({ ...entry, turns: entry.turns.filter(turn => turn.answeredAt !== undefined) }))
-    localStorage.setItem(storageKey, JSON.stringify(finished.filter(entry => entry.turns.length)))
+    studentStorage.setItem(storageKey, JSON.stringify(finished.filter(entry => entry.turns.length)))
   } catch {
     // In-memory history still works when browser storage is unavailable.
   }

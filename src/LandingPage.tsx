@@ -1,5 +1,4 @@
 import { BriefcaseBusiness, FolderCheck, Layers3, ScanLine } from 'lucide-react'
-import { useRef } from 'react'
 import { SiteHeader } from './components/SiteHeader'
 import { ProjectShowcase } from './components/ProjectShowcase'
 import { CareerPassport } from './components/CareerPassport'
@@ -14,13 +13,11 @@ const outcomes = [
 ]
 
 export function LandingPage() {
-  const dialog = useRef<HTMLDialogElement>(null)
-
   return (
     <>
       <a className="skip-link" href="#main">Skip to content</a>
       <div id="home" tabIndex={-1}>
-        <SiteHeader onLogin={() => dialog.current?.showModal()} />
+        <SiteHeader />
         <main id="main" tabIndex={-1}>
           <section className="shell hero" aria-labelledby="hero-title">
             <div className="hero-copy">
@@ -54,15 +51,6 @@ export function LandingPage() {
         </main>
         <SiteFooter />
       </div>
-      <dialog className="account-dialog" id="account-preview" ref={dialog} aria-labelledby="account-title" aria-describedby="account-description">
-        <h2 id="account-title">Login demo</h2>
-        <p id="account-description">This prototype uses a fictional student workspace. Explore a sample project or open the dashboard directly.</p>
-        <div className="dialog-actions flex-wrap">
-          <form method="dialog"><button className="button button-secondary compact" autoFocus>Close</button></form>
-          <a className="button button-primary compact" href="#sample-project" onClick={() => dialog.current?.close()}>View project</a>
-          <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'dashboard'}>Open demo dashboard</a>
-        </div>
-      </dialog>
     </>
   )
 }
