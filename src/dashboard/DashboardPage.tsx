@@ -6,18 +6,21 @@ import { passportProjects, passportSkills } from '../passport/passport-data'
 import type { Passport } from '../passport/passport-data'
 import { loadPassport, savePassport } from '../passport/passport-storage'
 import { PlannerPage } from '../planner/PlannerPage'
+import { isRoadmapDate, type RoadmapHandoff } from '../planner/roadmap-planning'
+import { RoadmapPage } from '../roadmap/RoadmapPage'
+import { careerRoles, type RoadmapActivity } from '../roadmap/roadmap-catalog'
+import { assessSkills, loadRoadmap, recentEvidence, saveRoadmap, updateRoadmapProgress } from '../roadmap/roadmap-state'
 import { ProjectsPage } from '../projects/ProjectsPage'
 import { getProgress, loadProjectActivity, saveProjectActivity, type ProjectProgress } from '../projects/project-state'
 import { DashboardOverview } from './DashboardOverview'
 import { DashboardShell } from './DashboardShell'
 import { workspacePages, type WorkspacePage } from './data'
 
-const planned: Record<Exclude<WorkspacePage, 'dashboard' | 'planner' | 'mentor' | 'projects' | 'passport' | 'portfolio'>, string> = {
-  roadmap: 'See how your learning and project work fit the skills your target role needs.',
+const planned: Record<Exclude<WorkspacePage, 'dashboard' | 'planner' | 'mentor' | 'projects' | 'passport' | 'portfolio' | 'roadmap'>, string> = {
   settings: 'Manage your workspace preferences and sharing choices.',
 }
 
-const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport'] as const
+const workspaceRoutes = ['dashboard', 'planner', 'mentor', 'projects', 'passport', 'roadmap'] as const
 type RoutedPage = (typeof workspaceRoutes)[number] | 'portfolio'
 
 const projectsPath = import.meta.env.BASE_URL + 'projects'
@@ -40,13 +43,30 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   const [handoff, setHandoff] = useState<MentorHandoff | null>(null)
   const [activity, setActivity] = useState(loadProjectActivity)
   const [passport, setPassport] = useState<Passport>(loadPassport)
+  const [roadmap, setRoadmap] = useState(loadRoadmap)
+  const [planHandoff, setPlanHandoff] = useState<RoadmapHandoff | null>(null)
+  const [scheduled, setScheduled] = useState<Record<string, string>>({})
+  const role = careerRoles.find(item => item.id === roadmap.roleId) ?? careerRoles[0]
   const evidenceProjects = passportProjects(activity)
+  const skills = passportSkills(evidenceProjects, passport.skills)
+  const assessments = assessSkills(role, skills, evidenceProjects)
+  const progress = roadmap.progress[role.id] ?? {}
+  const allActivities = role.stages.flatMap(stage => stage.activities)
+  const roadmapSummary = {
+    role: role.title,
+    completed: allActivities.filter(item => progress[item.id] === 'Completed').length,
+    total: allActivities.length,
+    demonstrated: assessments.filter(item => item.status === 'Demonstrated').map(item => item.skill.name),
+    developing: assessments.filter(item => item.status === 'Developing').map(item => item.skill.name),
+    next: assessments.find(item => item.status === 'To develop' && item.skill.priority === 'Core')?.skill.name,
+  }
   const evidence = {
     projects: evidenceProjects.filter(entry => entry.progress.status === 'Completed').length,
-    skills: passportSkills(evidenceProjects, passport.skills).filter(skill => skill.status === 'Demonstrated').length,
+    skills: skills.filter(skill => skill.status === 'Demonstrated').length,
   }
 
   useEffect(() => savePassport(passport), [passport])
+  useEffect(() => saveRoadmap(roadmap), [roadmap])
 
   useEffect(() => saveProjectActivity(activity), [activity])
 
@@ -79,6 +99,13 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
     navigate('mentor')
   }
 
+  function scheduleActivity(activity: RoadmapActivity, date: string) {
+    if (!isRoadmapDate(date)) return false
+    setPlanHandoff({ activityId: activity.id, title: activity.title, objective: activity.description, date, minutes: Math.round(activity.hours * 60) })
+    navigate('planner')
+    return true
+  }
+
   function updateProject(id: string, update: (item: ProjectProgress) => ProjectProgress) {
     setActivity(previous => ({ ...previous, [id]: update(getProgress(previous, id)) }))
   }
@@ -86,13 +113,14 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
   return (
     <DashboardShell page={page} onNavigate={navigate}>
       <div hidden={page !== 'dashboard'}>
-        <DashboardOverview evidence={evidence} onNavigate={navigate} onOpenProject={() => navigate('projects', 'campus-navigation')} projectActivity={getProgress(activity, 'campus-navigation')} />
+        <DashboardOverview roadmap={roadmapSummary} evidence={evidence} onNavigate={navigate} onOpenProject={() => navigate('projects', 'campus-navigation')} projectActivity={getProgress(activity, 'campus-navigation')} />
       </div>
       <div hidden={page !== 'planner'}>
-        <PlannerPage onExploreProjects={() => navigate('projects', 'course-registration')} onAskMentor={prompt => askMentor(prompt, 'learning')} />
+        <PlannerPage onExploreProjects={() => navigate('projects', 'course-registration')} onAskMentor={prompt => askMentor(prompt, 'learning')}
+          handoff={planHandoff} onHandoffConsumed={() => setPlanHandoff(null)} onScheduleChange={setScheduled} />
       </div>
       <div hidden={page !== 'mentor'}>
-        <MentorPage handoff={handoff} onOpenPassport={() => navigate('passport')} />
+        <MentorPage careerTarget={role.title} handoff={handoff} onOpenPassport={() => navigate('passport')} />
       </div>
       <div hidden={page !== 'projects'}>
         <ProjectsPage projectId={projectId} activity={activity} onUpdate={updateProject}
@@ -103,7 +131,14 @@ export function DashboardPage({ initialPage }: { initialPage: RoutedPage }) {
           onOpenProject={id => navigate('projects', id)} onOpenPassport={() => navigate('passport')} onOpenCv={() => navigate('portfolio')}
           onAskMentor={prompt => askMentor(prompt, 'career')} />
       </div>
-      {page !== 'dashboard' && page !== 'planner' && page !== 'mentor' && page !== 'projects' && page !== 'passport' && page !== 'portfolio' && (
+      {page === 'roadmap' && (
+        <RoadmapPage role={role} assessments={assessments} progress={progress} scheduled={scheduled}
+          newEvidence={recentEvidence(evidenceProjects)} onRoleChange={id => setRoadmap(previous => ({ ...previous, roleId: id }))}
+          onProgress={(id, status) => setRoadmap(previous => updateRoadmapProgress(previous, role, id, status))}
+          onOpenProject={id => navigate('projects', id)} onOpenPassport={() => navigate('passport')}
+          onSchedule={scheduleActivity} onAskMentor={askMentor} />
+      )}
+      {page === 'settings' && (
         <section className="workspace-placeholder" aria-labelledby="planned-title">
           <p>Coming soon</p>
           <h1 id="planned-title">{workspacePages.find(({ id }) => id === page)?.label}</h1>

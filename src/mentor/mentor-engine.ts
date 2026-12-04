@@ -1,3 +1,4 @@
+import { careerRoles } from '../roadmap/roadmap-catalog'
 import { projects } from '../projects/project-data'
 
 export type MentorMode = 'tutor' | 'learning' | 'career' | 'project'
@@ -143,6 +144,25 @@ const fallback: Record<MentorMode, MentorResponse> = {
 
 export function answerPrompt(prompt: string, mode: MentorMode): MentorResponse {
   const text = prompt.toLowerCase()
+  if (mode === 'career' && text.startsWith('why does ')) {
+    const role = careerRoles.find(item => text.includes('matter for a ' + item.title.toLowerCase() + ','))
+    const skill = role?.skills.find(item => text.startsWith('why does ' + item.name.toLowerCase() + ' matter'))
+    if (role && skill) return {
+      heading: skill.name + ' for ' + role.title,
+      intro: skill.why,
+      next: skill.activity,
+    }
+  }
+  if (mode === 'tutor' && text.startsWith('help me practice ')) {
+    const activity = careerRoles.flatMap(role => role.stages.flatMap(stage => stage.activities))
+      .find(item => text.endsWith('while working on ' + item.title.toLowerCase() + '.'))
+    if (activity) return {
+      heading: 'Practice plan: ' + activity.title,
+      intro: activity.description,
+      steps: ['Set aside about ' + activity.hours + ' hours, or split the work into shorter sessions.', 'Focus on ' + activity.skills.join(', ') + '.'],
+      next: 'Record what you tried and one change you would make next time.',
+    }
+  }
   const isConceptHandoff = mode === 'tutor' && text.startsWith('explain this concept for my project:')
   if (isConceptHandoff) {
     if (text.includes('relational modeling')) return normalization

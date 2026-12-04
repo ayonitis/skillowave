@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { mondayOf, roadmapSessionPrefix, type RoadmapHandoff } from './roadmap-planning'
 import { PlannerEditor, PlannerRecords } from './PlannerRecords'
 import { PlannerSchedule } from './PlannerSchedule'
 import { PlanningOverview, StudyBudget } from './PlanningOverview'
@@ -18,19 +19,35 @@ function upsert<T extends { id: string }>(records: T[], record: T) {
   return records.some(item => item.id === record.id) ? records.map(item => item.id === record.id ? record : item) : [...records, record]
 }
 
-export function PlannerPage({ onExploreProjects, onAskMentor }: { onExploreProjects: () => void; onAskMentor: (prompt: string) => void }) {
+export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoffConsumed, onScheduleChange }: { onExploreProjects: () => void; onAskMentor: (prompt: string) => void; handoff: RoadmapHandoff | null; onHandoffConsumed: () => void; onScheduleChange: (scheduled: Record<string, string>) => void }) {
   const [view, setView] = useState<(typeof views)[number]['id']>('overview')
   const [week, setWeek] = useState(sampleWeek)
   const [data, setData] = useState(initialPlannerData)
-  const [editor, setEditor] = useState<{ kind: RecordKind; id?: string; date: string } | null>(null)
+  const [editor, setEditor] = useState<{ kind: RecordKind; id?: string; date: string; roadmap?: RoadmapHandoff } | null>(null)
   const [dismissed, setDismissed] = useState<string[]>([])
   const [message, setMessage] = useState('')
+
+  useEffect(() => {
+    onScheduleChange(Object.fromEntries(data.sessions
+      .filter(session => session.id.startsWith(roadmapSessionPrefix))
+      .map(session => [session.id.slice(roadmapSessionPrefix.length), session.date])))
+  }, [data.sessions, onScheduleChange])
+
+  useEffect(() => {
+    if (!handoff) return
+    const existing = data.sessions.find(session => session.id === roadmapSessionPrefix + handoff.activityId)
+    setView('sessions')
+    setWeek(mondayOf(existing?.date ?? handoff.date))
+    setEditor({ kind: 'sessions', id: existing?.id, date: existing?.date ?? handoff.date, roadmap: handoff })
+    onHandoffConsumed()
+  }, [data.sessions, handoff, onHandoffConsumed])
 
   function openEditor(kind: RecordKind, id?: string, date = week) {
     setEditor({ kind, id, date })
   }
 
   function save(record: PlannerRecord) {
+    if (record.id.startsWith(roadmapSessionPrefix) && 'time' in record) setWeek(mondayOf(record.date))
     setData(previous => {
       if ('code' in record) return { ...previous, courses: upsert(previous.courses, record) }
       if ('priority' in record) return { ...previous, assignments: upsert(previous.assignments, record) }

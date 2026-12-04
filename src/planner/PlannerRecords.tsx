@@ -1,3 +1,4 @@
+import { isRoadmapDate, roadmapSessionPrefix, validateRoadmapSession, workloadFor, type RoadmapHandoff } from './roadmap-planning'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { student } from '../dashboard/data'
@@ -112,6 +113,7 @@ type PlannerEditorProps = {
   id?: string
   data: PlannerData
   date: string
+  roadmap?: RoadmapHandoff
   onSave: (record: Course | Assignment | Exam | StudySession) => void
   onDelete: () => void
   onClose: () => void
@@ -133,7 +135,7 @@ function CourseField({ courses, courseId, independent }: { courses: Course[]; co
   )
 }
 
-export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose }: PlannerEditorProps) {
+export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete, onClose }: PlannerEditorProps) {
   const dialog = useRef<HTMLDialogElement>(null)
   const dialogTitle = useId()
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -144,6 +146,10 @@ export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose 
   const exam = kind === 'exams' ? data.exams.find(record => record.id === id) : undefined
   const session = kind === 'sessions' ? data.sessions.find(record => record.id === id) : undefined
   const { singular } = labels[kind]
+  const [reviewDate, setReviewDate] = useState(session?.date ?? date)
+  const [scheduleError, setScheduleError] = useState('')
+  const fromRoadmap = !!roadmap || !!session?.id.startsWith(roadmapSessionPrefix)
+  const workload = fromRoadmap && isRoadmapDate(reviewDate) ? workloadFor(data, reviewDate, session?.id) : undefined
 
   useEffect(() => {
     if (!dialog.current?.open) dialog.current?.showModal()
@@ -163,8 +169,19 @@ export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose 
       field.reportValidity()
       return
     }
-    const recordId = id ?? crypto.randomUUID()
+    const recordId = id ?? (roadmap ? roadmapSessionPrefix + roadmap.activityId : crypto.randomUUID())
     const common = { id: recordId, courseId: text('course'), date: text('date') }
+    if (kind === 'sessions') {
+      const entry = { ...common, title: text('title'), time: text('time'), minutes: Number(text('minutes')), objective: text('objective'), completed: session?.completed ?? false }
+      const issue = fromRoadmap ? validateRoadmapSession(data, entry) : ''
+      if (issue) {
+        setScheduleError(issue)
+        return
+      }
+      dialog.current?.close()
+      onSave(entry)
+      return
+    }
     dialog.current?.close()
 
     switch (kind) {
@@ -177,16 +194,15 @@ export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose 
       case 'exams':
         onSave({ ...common, type: text('type'), status: text('status') as Exam['status'] })
         break
-      case 'sessions':
-        onSave({ ...common, title: text('title'), time: text('time'), minutes: Number(text('minutes')), objective: text('objective'), completed: session?.completed ?? false })
-        break
     }
   }
 
   return (
     <dialog className="planner-record-dialog" ref={dialog} aria-labelledby={dialogTitle} onClose={onClose}>
       <h2 id={dialogTitle}>{id ? 'Edit ' : 'Add '}{singular}</h2>
+      {fromRoadmap && <p>Review your roadmap activity and choose a session time before saving.</p>}
       <form onSubmit={submit} onInput={event => {
+        if (scheduleError) setScheduleError('')
         const field = event.target
         if (field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement) field.setCustomValidity('')
       }}>
@@ -198,10 +214,10 @@ export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose 
         ) : (
           <>
             {kind === 'assignments' && <label>Assignment title<input name="title" required maxLength={120} defaultValue={assignment?.title} /></label>}
-            {kind === 'sessions' && <label>Session topic<input name="title" required maxLength={120} defaultValue={session?.title} /></label>}
+            {kind === 'sessions' && <label>Session topic<input name="title" required maxLength={120} defaultValue={session?.title ?? roadmap?.title} /></label>}
             <CourseField courses={data.courses} courseId={(assignment ?? exam ?? session)?.courseId} independent={kind === 'sessions'} />
             <label>{kind === 'assignments' ? 'Due date' : kind === 'exams' ? 'Exam date' : 'Session date'}
-              <input type="date" name="date" required defaultValue={(assignment ?? exam ?? session)?.date ?? date} />
+              <input type="date" name="date" required min={fromRoadmap ? "1900-01-01" : undefined} max={fromRoadmap ? "9998-12-31" : undefined} defaultValue={(assignment ?? exam ?? session)?.date ?? date} onChange={fromRoadmap ? event => setReviewDate(event.currentTarget.value) : undefined} />
             </label>
           </>
         )}
@@ -227,11 +243,18 @@ export function PlannerEditor({ kind, id, data, date, onSave, onDelete, onClose 
           <>
             <div className="planner-editor-pair">
               <label>Start time<input type="time" name="time" required defaultValue={session?.time ?? '15:00'} /></label>
-              <label>Duration (minutes)<input type="number" name="minutes" required min={5} max={480} defaultValue={session?.minutes ?? 30} /></label>
+              <label>Duration (minutes)<input type="number" name="minutes" required min={5} max={480} defaultValue={session?.minutes ?? roadmap?.minutes ?? 30} /></label>
             </div>
-            <label>Session objective<textarea name="objective" required maxLength={300} rows={3} defaultValue={session?.objective} /></label>
+            <label>Session objective<textarea name="objective" required maxLength={300} rows={3} defaultValue={session?.objective ?? roadmap?.objective} /></label>
           </>
         )}
+        {workload && (
+          <p className="planner-record-description">
+            {workload.planned} of {workload.budget} weekly study minutes are already planned.
+            {workload.deadlines.length > 0 && ' Same-day deadlines or exams: ' + workload.deadlines.join(', ') + '.'}
+          </p>
+        )}
+        {scheduleError && <p role="alert" className="planner-record-description">{scheduleError}</p>}
         <div className="planner-record-actions">
           {id && kind !== 'exams' && (
             <button type="button" className="planner-record-delete" onClick={() => setConfirmDelete(true)} ref={deleteTrigger}>

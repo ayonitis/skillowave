@@ -2,7 +2,7 @@ import { ArrowUp, BookOpen, Ellipsis, FolderKanban, Paperclip, Plus, X } from 'l
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { PrototypeFigure } from '../components/ProjectShowcase'
-import { project, roadmap, student } from '../dashboard/data'
+import { project, student } from '../dashboard/data'
 import { initialPlannerData } from '../planner/planner-data'
 import { MentorMascot, type MascotState } from './MentorMascot'
 import { answerPrompt, type MentorMode } from './mentor-engine'
@@ -21,7 +21,7 @@ function MessageTime({ value }: { value: number }) {
   return <time dateTime={date.toISOString()}>{new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(date)}</time>
 }
 
-function StudentContext() {
+function StudentContext({ careerTarget }: { careerTarget: string }) {
   return (
     <details className="mentor-disclosure">
       <summary><BookOpen size={16} aria-hidden="true" /> Learning context</summary>
@@ -30,7 +30,7 @@ function StudentContext() {
         <div><dt>Courses</dt><dd>{initialPlannerData.courses.map(course => course.name).join(', ')}</dd></div>
         <div><dt>Developing skills</dt><dd>JavaScript, SQL, problem-solving, UI design</dd></div>
         <div><dt>Active project</dt><dd>{project.name}</dd></div>
-        <div><dt>Target career</dt><dd>{roadmap.role}</dd></div>
+        <div><dt>Target career</dt><dd>{careerTarget}</dd></div>
         <div><dt>Study time</dt><dd>Approximately 10 hours per week in this sample profile</dd></div>
         <div><dt>Upcoming work</dt><dd>Database Management Systems assignment</dd></div>
       </dl>
@@ -72,7 +72,7 @@ function MessagePair({ turn, onComplete, onProject }: { turn: MentorTurn; onComp
   )
 }
 
-export function MentorPage({ handoff, onOpenPassport }: { handoff: MentorHandoff | null; onOpenPassport: () => void }) {
+export function MentorPage({ handoff, onOpenPassport, careerTarget }: { careerTarget: string; handoff: MentorHandoff | null; onOpenPassport: () => void }) {
   const [history, setHistory] = useState(loadConversations)
   const [activeId, setActiveId] = useState<string | null>(null)
   const [mode, setMode] = useState<MentorMode>('tutor')
@@ -226,7 +226,7 @@ export function MentorPage({ handoff, onOpenPassport }: { handoff: MentorHandoff
             </ul>
           ) : <p className="mentor-rail-note">Conversations will appear here after your first message.</p>}
         </details>
-        <StudentContext />
+        <StudentContext careerTarget={careerTarget} />
         <button type="button" className="button button-secondary compact mentor-new" onClick={onOpenPassport}>Open Career Passport</button>
       </aside>
       <section className="mentor-work" aria-labelledby="mentor-heading">

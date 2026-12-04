@@ -38,3 +38,7 @@ Open `/projects` to browse the sample catalog or open a project detail directly,
 ## Career Passport demo
 
 Open `/passport` from the workspace or `/passport/cv` for private CV and portfolio previews. The Passport reuses project and submission activity. Profile edits, student-added credentials, and privacy choices stay in this browser. Employer previews only show selected information. Simulated share references do not resolve to a public page, and evidence files are never uploaded. Use **Print CV / Save PDF** to open the browser print dialog.
+
+## Career Roadmap demo
+
+Open `/roadmap` or select **Career Roadmap** in the student workspace. The role and activity progress are saved in this browser. Skill classifications reuse Career Passport and Mini-Projects evidence. Scheduling an activity opens the Academic Planner for review. Planner sessions remain in memory and reset on reload. Career profiles and Mentor guidance are scripted demonstration content.

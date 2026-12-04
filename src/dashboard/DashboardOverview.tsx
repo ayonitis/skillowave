@@ -1,6 +1,6 @@
 import { ArrowRight, CalendarDays, Fingerprint, FolderOpen, Map, MessageCircle, Route } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
-import { learning, project, roadmap, student, tasks, weekItems, type WorkspacePage } from './data'
+import { learning, project, student, tasks, weekItems, type WorkspacePage } from './data'
 import { PrototypeFigure } from '../components/ProjectShowcase'
 import { projects } from '../projects/project-data'
 import type { ProjectProgress } from '../projects/project-state'
@@ -111,7 +111,9 @@ function ActiveProject({ activity, onOpen }: { activity: ProjectProgress; onOpen
   )
 }
 
-function RoadmapPreview() {
+type RoadmapSummary = { role: string; completed: number; total: number; demonstrated: string[]; developing: string[]; next?: string }
+
+function RoadmapPreview({ roadmap }: { roadmap: RoadmapSummary }) {
   return (
     <Panel id="career-roadmap" title="Career roadmap preview">
       <div className="overview-project-name">
@@ -119,13 +121,13 @@ function RoadmapPreview() {
         <div><h3>{roadmap.role}</h3><p>Target role · sample learning plan</p></div>
       </div>
       <div className="overview-meter">
-        <div><strong>Roadmap milestones</strong><span>{roadmap.completed} of {roadmap.total} complete</span></div>
-        <Progress label="Roadmap milestones completed" value={roadmap.completed} total={roadmap.total} />
+        <div><strong>Roadmap activities</strong><span>{roadmap.completed} of {roadmap.total} complete</span></div>
+        <Progress label="Roadmap activities completed" value={roadmap.completed} total={roadmap.total} />
       </div>
       <dl className="overview-details">
-        <div><dt>Practiced skills</dt><dd>{roadmap.ready.join(', ')}</dd></div>
-        <div><dt>Currently developing</dt><dd>{roadmap.developing.join(', ')}</dd></div>
-        <div><dt>Suggested next skill</dt><dd>{roadmap.next}</dd></div>
+        <div><dt>Demonstrated skills</dt><dd>{roadmap.demonstrated.join(', ') || 'No matching evidence yet'}</dd></div>
+        <div><dt>Currently developing</dt><dd>{roadmap.developing.join(', ') || 'No matching practice recorded'}</dd></div>
+        <div><dt>Suggested next skill</dt><dd>{roadmap.next ?? 'Review your activity plan'}</dd></div>
       </dl>
     </Panel>
   )
@@ -177,7 +179,7 @@ const quickActions = [
   { page: 'passport', label: 'Career Passport', Icon: Fingerprint },
 ] as const
 
-export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence }: { evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
+export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, evidence, roadmap }: { roadmap: RoadmapSummary; evidence: { projects: number; skills: number }; onNavigate: (id: WorkspacePage) => void; onOpenProject: () => void; projectActivity: ProjectProgress }) {
   return (
     <div className="dashboard-overview">
       <header className="overview-welcome">
@@ -202,7 +204,7 @@ export function DashboardOverview({ onNavigate, onOpenProject, projectActivity, 
         <div className="overview-growth">
           <p className="overview-kicker"><Route size={16} aria-hidden="true" /> Prove and connect</p>
           <LearningProgress />
-          <RoadmapPreview />
+          <RoadmapPreview roadmap={roadmap} />
         </div>
       </div>
       <Panel id="dashboard-passport" title="Career evidence">
