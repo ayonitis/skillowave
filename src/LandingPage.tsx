@@ -64,10 +64,11 @@ export function LandingPage() {
       </div>
       <dialog className="account-dialog" id="account-preview" ref={dialog} aria-labelledby="account-title" aria-describedby="account-description">
         <h2 id="account-title">{action}</h2>
-        <p id="account-description">Student accounts will open in a future release. Explore the sample project to see how students show their work.</p>
-        <div className="dialog-actions">
+        <p id="account-description">Student accounts will open in a future release. Explore a sample project or try the student dashboard with fictional data.</p>
+        <div className="dialog-actions flex-wrap">
           <form method="dialog"><button className="button button-secondary compact" autoFocus>Close</button></form>
           <a className="button button-primary compact" href="#sample-project" onClick={() => dialog.current?.close()}>View project</a>
+          <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'dashboard'}>Open demo dashboard</a>
         </div>
       </dialog>
     </>

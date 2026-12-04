@@ -1,7 +1,7 @@
 import { ArrowUpRight, BookOpen, FileText, Fingerprint, FolderOpen, LockKeyhole } from 'lucide-react'
 import './career-passport.css'
 
-const skills = ['UX research', 'UI design', 'Problem-solving']
+const skills = ['UI design', 'JavaScript', 'Problem-solving']
 const timeline = [
   { date: '2026-09', label: 'September', detail: 'Started a human-centered design course' },
   { date: '2026-10', label: 'October', detail: 'Submitted the campus wayfinding prototype' },
@@ -25,10 +25,10 @@ export function CareerPassport() {
             <span><LockKeyhole size={14} aria-hidden="true" /> Private view</span>
           </header>
           <div className="passport-profile">
-            <span className="passport-initials" aria-hidden="true">MC</span>
+            <span className="passport-initials" aria-hidden="true">MR</span>
             <div>
-              <h3 id="passport-preview-title">Maya Chen</h3>
-              <p>Design student · Exploring product design</p>
+              <h3 id="passport-preview-title">Maya Rahman</h3>
+              <p>Computer Science student · Fictional profile</p>
             </div>
           </div>
 
@@ -41,7 +41,7 @@ export function CareerPassport() {
             <dl className="passport-evidence">
               <div><dt><FileText size={14} aria-hidden="true" /> Submission</dt><dd>Prototype, user flow, and design rationale</dd></div>
               <div><dt>Evaluation feedback</dt><dd>Clarify accessible entrances and document why alternate routes were excluded.</dd></div>
-              <div><dt><ArrowUpRight size={14} aria-hidden="true" /> Portfolio and GitHub</dt><dd>Case study, prototype source, and revision notes</dd></div>
+              <div><dt><ArrowUpRight size={14} aria-hidden="true" /> Portfolio and GitHub</dt><dd>Case study, JavaScript prototype source, and revision notes</dd></div>
               <div><dt><BookOpen size={14} aria-hidden="true" /> Coursework</dt><dd>Human-centered design · Self-reported</dd></div>
               <div><dt>Certifications and achievements</dt><dd>None added</dd></div>
             </dl>

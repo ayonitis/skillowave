@@ -18,3 +18,7 @@ Open the local URL Vite prints. Run `npm run typecheck` to check TypeScript, `np
 ## Milestone scope
 
 The project, learning experience, and Career Passport show illustrative student data. Login and Start building open a native preview dialog. Account access, AI guidance, Passport sharing, and industry opportunities are described on the page and require future implementation. The landing page makes no backend or external API requests.
+
+## Student dashboard demo
+
+Open `/dashboard` from the Vite URL, or choose **Open demo dashboard** from the landing page preview dialog. The dashboard uses fictional sample data. Tasks reset when the page reloads. The other workspace destinations show coming-soon previews. Configure your static host to serve `index.html` for direct visits to `/dashboard`.

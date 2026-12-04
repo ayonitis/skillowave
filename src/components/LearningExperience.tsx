@@ -5,22 +5,22 @@ const capabilities = [
   {
     icon: CalendarDays,
     title: 'Academic Planner',
-    description: 'Bring your courses, deadlines, exams, and available study time into one plan.',
+    description: 'Organize courses, assignments, exams, deadlines, and available study time.',
   },
   {
     icon: MessageCircle,
     title: 'AI Mentor',
-    description: 'Get on-demand guidance tailored to your academic background and goals.',
+    description: 'Get on-demand guidance based on your academic background, current knowledge, and career interests.',
   },
   {
     icon: Compass,
     title: 'Skill Gap Analysis',
-    description: 'See which skills matter for your target career and where to focus next.',
+    description: 'Compare the skills your target career calls for with the abilities you have already demonstrated.',
   },
   {
     icon: Layers3,
     title: 'Practical Mini-Projects',
-    description: 'Turn concepts from your courses into manageable projects with clear deliverables.',
+    description: 'Turn course concepts into manageable projects with prerequisites, objectives, and evaluation criteria.',
   },
 ]
 
@@ -68,7 +68,7 @@ export function LearningExperience() {
       <div className="shell learning-layout">
         <div>
           <header className="learning-heading">
-            <h2 id="learning-title">The learning experience</h2>
+            <h2 id="learning-title">A learning experience that understands your journey</h2>
             <p>The planned learning tools help you organize your classes and make time to practice the skills you want to build.</p>
           </header>
           <ul className="learning-capabilities" role="list">

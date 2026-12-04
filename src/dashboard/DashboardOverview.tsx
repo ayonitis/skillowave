@@ -1,0 +1,199 @@
+import { ArrowRight, CalendarDays, FolderOpen, Map, MessageCircle, Route } from 'lucide-react'
+import { useRef, useState, type ReactNode } from 'react'
+import { learning, project, roadmap, student, tasks, weekItems, type WorkspacePage } from './data'
+import { PrototypeFigure } from '../components/ProjectShowcase'
+import './dashboard-overview.css'
+
+function Panel({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section className="overview-panel" aria-labelledby={id}>
+      <h2 id={id}>{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+function Progress({ label, value, total = 100 }: { label: string; value: number; total?: number }) {
+  return <progress className="overview-progress" aria-label={label} value={value} max={total} />
+}
+
+function WeeklyOverview() {
+  return (
+    <Panel id="weekly-overview" title="This week">
+      <ul className="overview-agenda" role="list">
+        {weekItems.map((item) => (
+          <li key={item.id}>
+            <time dateTime={item.date}>{item.due}</time>
+            <div>
+              <strong>{item.title}</strong>
+              <p>{item.course}</p>
+            </div>
+            <div className="overview-agenda-type">
+              <span>{item.kind}</span>
+              {item.priority && <span>{item.priority} priority</span>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+function LearningProgress() {
+  return (
+    <Panel id="learning-progress" title="Learning progress">
+      <div className="overview-meter">
+        <div><strong>{learning.course}</strong><span>{learning.completed} / {learning.total} topics</span></div>
+        <Progress label={learning.course + ' topics completed'} value={learning.completed} total={learning.total} />
+      </div>
+      <h3>Skills in development</h3>
+      {learning.skills.map((skill) => (
+        <div className="overview-meter overview-skill" key={skill.name}>
+          <div><span>{skill.name}</span><span>{skill.progress}%</span></div>
+          <Progress label={skill.name + ' practice progress'} value={skill.progress} />
+        </div>
+      ))}
+      <h3>Recently completed</h3>
+      <ul className="overview-recent" role="list">
+        {learning.recent.map((activity) => <li key={activity}>{activity}</li>)}
+      </ul>
+      <p className="overview-next"><strong>Suggested next step</strong> {learning.next}</p>
+    </Panel>
+  )
+}
+
+function ActiveProject() {
+  const preview = useRef<HTMLDialogElement>(null)
+
+  return (
+    <Panel id="active-projects" title="Active mini-projects">
+      <div className="overview-project-name">
+        <Map size={21} aria-hidden="true" />
+        <div><h3>{project.name}</h3><p>{project.objective}</p></div>
+      </div>
+      <div className="overview-meter">
+        <div><strong>{project.stage}</strong><span>{project.progress}% complete</span></div>
+        <Progress label={project.name + ' progress'} value={project.progress} />
+      </div>
+      <dl className="overview-details">
+        <div><dt>Next deliverable</dt><dd>{project.deliverable}</dd></div>
+        <div><dt>Estimated effort remaining</dt><dd>{project.effort}</dd></div>
+      </dl>
+      <button className="button button-secondary compact" type="button" onClick={() => preview.current?.showModal()}>
+        Open project preview
+      </button>
+      <dialog ref={preview} className="overview-project-dialog" aria-labelledby="project-preview-heading">
+        <p className="overview-sample">Sample project preview</p>
+        <h2 id="project-preview-heading">{project.name}</h2>
+        <p>{project.objective}</p>
+        <PrototypeFigure />
+        <h3>Evidence to submit</h3>
+        <ul className="overview-recent" role="list">
+          {project.evidence.map((item) => <li key={item}>{item}</li>)}
+        </ul>
+        <p className="overview-next"><strong>Next deliverable</strong> {project.deliverable}</p>
+        <form method="dialog">
+          <button className="button button-primary compact" type="submit" autoFocus>Close preview</button>
+        </form>
+      </dialog>
+    </Panel>
+  )
+}
+
+function RoadmapPreview() {
+  return (
+    <Panel id="career-roadmap" title="Career roadmap preview">
+      <div className="overview-project-name">
+        <Route size={21} aria-hidden="true" />
+        <div><h3>{roadmap.role}</h3><p>Target role · sample learning plan</p></div>
+      </div>
+      <div className="overview-meter">
+        <div><strong>Roadmap milestones</strong><span>{roadmap.completed} of {roadmap.total} complete</span></div>
+        <Progress label="Roadmap milestones completed" value={roadmap.completed} total={roadmap.total} />
+      </div>
+      <dl className="overview-details">
+        <div><dt>Practiced skills</dt><dd>{roadmap.ready.join(', ')}</dd></div>
+        <div><dt>Currently developing</dt><dd>{roadmap.developing.join(', ')}</dd></div>
+        <div><dt>Suggested next skill</dt><dd>{roadmap.next}</dd></div>
+      </dl>
+    </Panel>
+  )
+}
+
+function UpcomingTasks() {
+  const [completed, setCompleted] = useState(() => new Set(tasks.filter((task) => task.completed).map((task) => task.id)))
+
+  function toggleTask(id: (typeof tasks)[number]['id'], checked: boolean) {
+    setCompleted((previous) => {
+      const next = new Set(previous)
+      if (checked) next.add(id)
+      else next.delete(id)
+      return next
+    })
+  }
+
+  return (
+    <Panel id="upcoming-tasks" title="Upcoming tasks">
+      <p className="overview-task-summary" role="status">{completed.size} of {tasks.length} complete</p>
+      <ul className="overview-task-list" role="list">
+        {tasks.map((task) => (
+          <li key={task.id}>
+            <label>
+              <input
+                type="checkbox"
+                aria-labelledby={`task-name-${task.id}`}
+                checked={completed.has(task.id)}
+                onChange={(event) => toggleTask(task.id, event.currentTarget.checked)}
+              />
+              <span className="overview-task-name">
+                <strong id={`task-name-${task.id}`}>{task.title}</strong>
+                <span>{task.course}</span>
+              </span>
+              <time dateTime={task.date}>{task.due}</time>
+              <span className="overview-priority">{task.priority} priority</span>
+            </label>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  )
+}
+
+const quickActions = [
+  { page: 'mentor', label: 'Ask AI Mentor', Icon: MessageCircle },
+  { page: 'projects', label: 'Explore Projects', Icon: FolderOpen },
+  { page: 'roadmap', label: 'View Career Roadmap', Icon: Route },
+] as const
+
+export function DashboardOverview({ onNavigate }: { onNavigate: (id: WorkspacePage) => void }) {
+  return (
+    <div className="dashboard-overview">
+      <header className="overview-welcome">
+        <p className="overview-sample">Demo workspace</p>
+        <p className="overview-context">{student.institution} · {student.department} · {student.semester}</p>
+        <h1>Good morning, {student.firstName}.</h1>
+        <p>Here’s what’s happening with your learning journey this week.</p>
+        <div className="overview-actions">
+          {quickActions.map(({ page, label, Icon }) => (
+            <button type="button" key={page} onClick={() => onNavigate(page)}>
+              <Icon size={17} aria-hidden="true" /> {label} <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </header>
+      <div className="overview-grid">
+        <div className="overview-work">
+          <p className="overview-kicker"><CalendarDays size={16} aria-hidden="true" /> Learn and build</p>
+          <WeeklyOverview />
+          <ActiveProject />
+        </div>
+        <div className="overview-growth">
+          <p className="overview-kicker"><Route size={16} aria-hidden="true" /> Prove and connect</p>
+          <LearningProgress />
+          <RoadmapPreview />
+        </div>
+      </div>
+      <UpcomingTasks />
+    </div>
+  )
+}

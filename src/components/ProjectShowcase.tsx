@@ -4,7 +4,7 @@ const deliverables = ['User flow', 'Wireframes', 'Prototype']
 const skills = ['UX research', 'UI design', 'Problem-solving']
 const criteria = ['Concept understanding', 'Functionality', 'Design decisions']
 
-function PrototypeFigure() {
+export function PrototypeFigure() {
   return (
     <figure className="prototype">
       <div className="prototype-map" aria-hidden="true">

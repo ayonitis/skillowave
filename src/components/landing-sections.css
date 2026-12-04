@@ -46,11 +46,26 @@
 .closing-button { margin-top: 20px; background: #E8B85C; color: var(--color-ink); white-space: normal; text-align: center; }
 .closing-button:hover { background: #f3c779; }
 
-.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 30px; padding-block: 25px; }
+.industry-path { display: grid; gap: 0; margin-top: 22px; color: var(--color-brand); font-size: 14px; font-weight: 650; }
+.industry-path li { position: relative; padding: 0 0 13px 20px; }
+.industry-path li:last-child { padding-bottom: 0; }
+.industry-path li::before { content: ""; position: absolute; top: 7px; left: 2px; width: 7px; height: 7px; border: 1px solid currentColor; border-radius: 50%; background: var(--color-paper); }
+.industry-path li:not(:last-child)::after { content: ""; position: absolute; top: 14px; bottom: -7px; left: 5px; border-left: 1px solid #b2c2b5; }
+
+.footer-inner { display: grid; grid-template-columns: minmax(0, 1fr) repeat(2, auto); gap: 24px clamp(24px, 7vw, 96px); padding-block: 34px 20px; }
 .footer-inner .wordmark { font-size: 20px; }
-.footer-nav { display: flex; flex-wrap: wrap; gap: 10px 26px; color: var(--color-muted); font-size: 14px; font-weight: 620; }
-.footer-nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.footer-brand p { max-width: 36ch; margin-top: 10px; color: var(--color-muted); font-size: 14px; }
+.footer-nav { display: grid; align-content: start; color: var(--color-muted); font-size: 14px; font-weight: 620; }
+.footer-nav h2 { margin-bottom: 4px; color: var(--color-ink); font-weight: 720; }
+.footer-nav a { display: inline-flex; align-items: center; min-height: 36px; }
 .footer-nav a:hover { color: var(--color-brand); text-decoration: underline; text-underline-offset: 4px; }
+.footer-copyright { grid-column: 1 / -1; border-top: 1px solid var(--color-line); padding-top: 15px; color: var(--color-muted); font-size: 13px; }
+
+@media (max-width: 620px) {
+  .footer-inner { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer-brand { grid-column: 1 / -1; }
+  .footer-nav a { min-height: 44px; }
+}
 
 @media (max-width: 700px) {
   .journey-track { grid-template-columns: 1fr; gap: 0; }

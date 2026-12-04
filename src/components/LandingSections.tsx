@@ -1,19 +1,20 @@
 import {
-  BookOpen, Compass, Fingerprint, Hammer, Handshake, Network, Presentation, Waypoints,
+  BookOpen, Compass, Fingerprint, Hammer, Handshake, MessagesSquare, Network, Presentation, Waypoints,
 } from 'lucide-react'
 import './landing-sections.css'
 
 const stages = [
   { name: 'Learn', icon: BookOpen, description: 'Get personalized academic guidance, identify skill gaps, and explore career pathways.' },
-  { name: 'Build', icon: Hammer, description: 'Turn what you learn into small, practical projects with clear objectives and deliverables.' },
-  { name: 'Prove', icon: Fingerprint, description: 'Submit your work, receive structured feedback, and build an evidence-backed portfolio.' },
+  { name: 'Build', icon: Hammer, description: 'Turn what you learn into small, practical projects with clear objectives, deliverables, and estimated effort.' },
+  { name: 'Prove', icon: Fingerprint, description: 'Submit your work, receive structured feedback, and collect evidence of what you can do.' },
   { name: 'Connect', icon: Network, description: 'Discover industry challenges, mentorship, internships, and career opportunities as they become available.' },
 ]
 
 const opportunities = [
   { name: 'Employer-sponsored challenges', icon: Compass },
   { name: 'Industry-inspired projects', icon: Waypoints },
-  { name: 'Technical workshops and mentorship', icon: Presentation },
+  { name: 'Technical workshops', icon: Presentation },
+  { name: 'Mentorship opportunities', icon: MessagesSquare },
   { name: 'Internship opportunities', icon: BookOpen },
   { name: 'Opt-in talent discovery', icon: Handshake },
 ]
@@ -44,8 +45,13 @@ export function IndustryConnection() {
       <div className="shell milestone-section industry-inner">
         <div className="milestone-intro">
           <p className="section-label">Planned capabilities</p>
-          <h2 id="industry-heading">Industry connection</h2>
+          <h2 id="industry-heading">Connecting students with industry</h2>
           <p>Skillowave plans to help students apply their skills to industry challenges and meet people working in fields they want to explore.</p>
+          <ol className="industry-path" role="list" aria-label="Path from student work to industry">
+            <li>Student projects</li>
+            <li>Demonstrated skills</li>
+            <li>Industry opportunities</li>
+          </ol>
         </div>
         <ul className="opportunity-list" role="list">
           {opportunities.map(({ name, icon: Icon }) => (
@@ -64,7 +70,7 @@ export function ClosingInvitation({ onStart }: { onStart: () => void }) {
       <div className="shell closing-inner">
         <h2 id="closing-heading">Your next opportunity starts with what you build today.</h2>
         <div>
-          <p>Start connecting your education to practical experience, demonstrable skills, and a future you’re ready for.</p>
+          <p>Connect your education to practical experience, demonstrable skills, and a future you’re ready for.</p>
           <button className="button closing-button" type="button" onClick={onStart}>Start building with Skillowave</button>
         </div>
       </div>
@@ -76,15 +82,25 @@ export function SiteFooter() {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <a className="wordmark" href="#home">
-          <img src={import.meta.env.BASE_URL + 'skillowave.svg'} width="32" height="32" alt="" />
-          Skillowave
-        </a>
-        <nav className="footer-nav" aria-label="Footer navigation">
+        <div className="footer-brand">
+          <a className="wordmark" href="#home">
+            <img src={import.meta.env.BASE_URL + 'skillowave.svg'} width="32" height="32" alt="" />
+            Skillowave
+          </a>
+          <p>Turn what you learn into practical projects and a portfolio that shows what you can do.</p>
+        </div>
+        <nav className="footer-nav" aria-labelledby="footer-product">
+          <h2 id="footer-product">Product</h2>
           <a href="#how-it-works">How it works</a>
           <a href="#career-passport">Career Passport</a>
           <a href="#industry">Industry connection</a>
         </nav>
+        <nav className="footer-nav" aria-labelledby="footer-resources">
+          <h2 id="footer-resources">Student resources</h2>
+          <a href="#features">Sample study plan</a>
+          <a href="#sample-project">Sample student project</a>
+        </nav>
+        <p className="footer-copyright">© {new Date().getFullYear()} Skillowave</p>
       </div>
     </footer>
   )
