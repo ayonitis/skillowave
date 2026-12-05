@@ -29,7 +29,7 @@ export function LandingPage() {
                 Skillowave helps students connect their academic learning to practical projects, build demonstrable skills, and graduate with a portfolio backed by real evidence.
               </p>
               <div className="hero-actions">
-                <a className="button button-primary" href={import.meta.env.BASE_URL + 'dashboard'}>Open demo dashboard</a>
+                <a className="button button-primary" href={import.meta.env.BASE_URL + 'start'}>Start building</a>
                 <a className="button button-secondary" href="#how-it-works">See how it works</a>
               </div>
             </div>

@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { canLeaveWorkspaceDraft, permitAuthNavigation } from './workspace/unsaved-draft'
-import { activeAccount, scopeStudentStorage, sessionKey, signOut, type Account } from './auth/auth-store'
+import { activeAccount, demoStudentId, scopeStudentStorage, sessionKey, signOut, type Account } from './auth/auth-store'
 import { AuthPage } from './auth/AuthPage'
 import { DashboardPage, workspacePageFromPath } from './dashboard/DashboardPage'
 import { jobsPath } from './recruitment/jobs'
@@ -12,11 +12,16 @@ const base = import.meta.env.BASE_URL
 const companyPath = base + 'company'
 const authentication = {
   [base + 'login']: 'login',
+  [base + 'login/student']: 'student-login',
+  [base + 'login/company']: 'company-login',
+  [base + 'start']: 'register',
+  [base + 'start/student']: 'student-demo',
   [base + 'register']: 'register',
   [base + 'register/student']: 'student',
   [base + 'register/company']: 'company',
 } as const
 
+const finishedDemoKey = 'skillowave.student-demo-exited'
 const home = (account: Account) => account.role === 'student' ? base + 'dashboard' : companyPath
 const isCompanyPath = (path: string) => path === companyPath || path.startsWith(companyPath + '/')
 
@@ -55,12 +60,17 @@ export function resolveApplication() {
       window.location.replace(home(account))
       return null
     }
-    return <AuthPage screen={screen} onAuthenticated={enter} />
+    const canRegisterStudent = sessionStorage.getItem(finishedDemoKey) === 'true'
+    if (screen === 'student' && !canRegisterStudent) {
+      window.location.replace(base + 'start/student' + window.location.search)
+      return null
+    }
+    return <AuthPage screen={screen} canRegisterStudent={canRegisterStudent} onAuthenticated={enter} />
   }
 
   if (studentRoute || companyRoute) {
     if (!account) {
-      window.location.replace(base + 'login?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash))
+      window.location.replace(base + (companyRoute ? 'login/company' : 'login') + '?next=' + encodeURIComponent(window.location.pathname + window.location.search + window.location.hash))
       return null
     }
     if ((studentRoute && account.role !== 'student') || (companyRoute && account.role !== 'company')) {
@@ -81,9 +91,15 @@ export function resolveApplication() {
     })
     const leave = () => {
       if (!canLeaveWorkspaceDraft()) return
+      if (activeAccount()?.id !== account.id) {
+        permitAuthNavigation()
+        window.location.reload()
+        return
+      }
+      if (account.id === demoStudentId) sessionStorage.setItem(finishedDemoKey, 'true')
       signOut()
       permitAuthNavigation()
-      window.location.replace(base + 'login')
+      window.location.replace(base + (account.role === 'student' ? 'login/student' : 'login'))
     }
     if (account.role === 'company') return (
       <Suspense fallback={<p role="status">Loading company workspace…</p>}>

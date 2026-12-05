@@ -17,11 +17,11 @@ Open the local URL Vite prints. Run `npm run typecheck` to check TypeScript, `np
 
 ## Milestone scope
 
-The project, learning experience, and Career Passport show illustrative student data. Start building opens account selection. Login opens the shared local sign-in screen. AI guidance, Passport sharing, and industry opportunities are simulated. The landing page makes no backend or external API requests.
+The project, learning experience, and Career Passport show illustrative student data. Start building opens role selection. Students can enter Maya’s existing demo and sign out to create a student account in the same tab. Recruiters can sign in or register a company. AI guidance, Passport sharing, and industry opportunities are simulated. The landing page makes no backend or external API requests.
 
 ## Student dashboard demo
 
-Choose **Open demo dashboard** on the landing page, then **Open student demo** on the login screen. The dashboard uses fictional sample data. Dashboard workload and task completion share the Academic Planner records. Configure your static host to serve `index.html` for direct visits to `/dashboard`.
+Choose **Start building**, **Continue as Student**, then **Enter Maya’s demo**. The dashboard uses fictional sample data. Dashboard workload and task completion share the Academic Planner records. Configure your static host to serve `index.html` for direct visits to `/dashboard`.
 
 ## Academic Planner
 
@@ -53,7 +53,7 @@ Applications have four steps for confirming details, selecting materials, answer
 
 Use one fresh browser profile for both roles. Switch accounts with **Sign out** and **Log in** so company vacancies, applications, and invitations stay in the same browser. Use fictional names, example addresses, and a demo-only password.
 
-1. **Learn and build.** From the landing page, choose **Open demo dashboard**, then **Open student demo**. In Academic Planner, review a deadline and open AI Mentor. Try a suggested prompt. Open Campus Navigation Redesign, finish the checklist, submit a short fictional explanation, preview sample feedback, and mark the project complete.
+1. **Learn and build.** From the landing page, choose **Start building**, **Continue as Student**, then **Enter Maya’s demo**. In Academic Planner, review a deadline and open AI Mentor. Try a suggested prompt. Open Campus Navigation Redesign, finish the checklist, submit a short fictional explanation, preview sample feedback, and mark the project complete.
 2. **Prove.** View the completed project in Career Passport and recent evidence in Career Roadmap. Open Passport sharing and preview a selection. In **Settings → Manage Talent Discovery**, choose a name, eligible skill, and completed project, preview them, then opt in separately.
 3. **Create a vacancy.** Sign out, register a fictional company, and save profile details. From Job Posts, create a draft with a future application deadline and one skill shared by the student. Finish the required fields and publish it. Company verification is optional.
 4. **Invite.** Open Company Talent Discovery, select the vacancy, and review the shared evidence. Invite the student to apply. Use **Sent invitations** to confirm the request.
@@ -64,7 +64,7 @@ To rerun from a blank state, use a new browser profile. **Settings → Reset dem
 
 ## Student and company demo accounts
 
-Use `/register` to choose an account type, or `/login` to sign in or open the original Maya student demo. Use a fictional email and demo-only password. The browser stores account records, salted password verifiers, and an active account ID. This is a local simulation. There is no server-side authentication, authorization, email verification, or sync between devices.
+Use `/start` to choose a role, or `/login` to sign into an existing account. The student route presents Maya first and enables student registration after sign-out in the same tab. Use a fictional email and demo-only password. The browser stores account records, salted password verifiers, and an active account ID. This is a local simulation. There is no server-side authentication, authorization, email verification, or sync between devices.
 
 Student routes retain their URLs. New student accounts use separate storage. Fictional completed project evidence and sample Passport details are available through the original Maya demo. Resetting demo data clears the current student workspace without deleting its account. Company routes live under `/company`. Company registration asks for company name, account username, email, and password. The company workspace, including Talent Discovery, is open with an incomplete or unverified profile.
 

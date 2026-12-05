@@ -3,16 +3,19 @@ import { ArrowRight, Building2, ClipboardList, GraduationCap } from 'lucide-reac
 import { login, registerCompany, registerStudent, startDemoStudent, type Account } from './auth-store'
 import './auth.css'
 
-type Screen = 'login' | 'register' | 'student' | 'company'
+type Screen = 'login' | 'student-login' | 'company-login' | 'register' | 'student-demo' | 'student' | 'company'
 
 const options = [
-  { id: 'student', label: 'Student', icon: GraduationCap, description: 'Build skills through projects, document your work in a Career Passport, and explore career opportunities.' },
-  { id: 'company', label: 'Company / Recruiter', icon: Building2, description: 'Create a company presence and explore the recruitment workspace. Publishing opportunities and managing applicants are planned.' },
+  { path: 'start/student', label: "I'm a Student", action: 'Continue as Student', icon: GraduationCap, description: 'Explore learning tools, build projects, develop skills, and prepare for your career.' },
+  { path: 'login/company', label: "I'm a Recruiter", action: 'Continue as Recruiter', icon: Building2, description: 'Explore company profiles, job recruitment, applicants, and student talent.' },
 ] as const
 
 const headings: Record<Screen, string> = {
   login: 'Welcome back',
-  register: 'Choose your account type',
+  'student-login': 'Student login',
+  'company-login': 'Company login',
+  register: 'Choose your role',
+  'student-demo': 'Explore the student demo',
   student: 'Create a student account',
   company: 'Create a company account',
 }
@@ -39,12 +42,16 @@ function authLink(path: string) {
   return import.meta.env.BASE_URL + path + (next ? '?' + new URLSearchParams({ next }) : '')
 }
 
-export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthenticated: (account: Account) => void }) {
+export function AuthPage({ screen, canRegisterStudent, onAuthenticated }: { screen: Screen; canRegisterStudent: boolean; onAuthenticated: (account: Account) => void }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const submitting = useRef(false)
-  const isLogin = screen === 'login'
+  const loginRole = screen === 'student-login' ? 'student' : screen === 'company-login' ? 'company' : undefined
+  const isLogin = screen === 'login' || loginRole !== undefined
   const isCompany = screen === 'company'
+  const isStudentDemo = screen === 'student-demo'
+  const accountLink = loginRole === 'company' ? 'register/company'
+    : loginRole === 'student' && canRegisterStudent ? 'register/student' : 'start'
   useEffect(() => { document.title = headings[screen] + ' · Skillowave' }, [screen])
 
   async function authenticate(action: () => Account | Promise<Account>) {
@@ -69,7 +76,7 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
     const email = value('email')
     const password = String(fields.get('password') ?? '')
     void authenticate(() => {
-      if (isLogin) return login(email, password)
+      if (isLogin) return login(email, password, loginRole)
       if (isCompany) return registerCompany({
         companyName: value('companyName'), username: value('username'), email, password,
       })
@@ -85,28 +92,41 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
             <img src={import.meta.env.BASE_URL + 'skillowave.svg'} width="38" height="38" alt="" />
             Skillowave
           </a>
-          <a className="auth-text-link" href={authLink(isLogin ? 'register' : 'login')}>{isLogin ? 'Create an account' : 'Log in'}</a>
+          {isStudentDemo
+            ? <a className="auth-text-link" href={authLink('start')}>Choose a different role</a>
+            : <a className="auth-text-link" href={authLink(isLogin ? accountLink : isCompany ? 'login/company' : screen === 'student' ? 'login/student' : 'login')}>
+                {isLogin ? accountLink === 'start' ? 'Choose a role' : 'Create an account' : 'Log in'}
+              </a>}
         </div>
       </header>
       <main className={'auth-page' + (screen === 'register' || isCompany ? ' auth-selection' : '')}>
         <header className="auth-intro">
           <p className="auth-kicker">Skillowave demo</p>
           <h1>{headings[screen]}</h1>
-          <p>{isLogin ? 'Use the email and demo password you created in this browser.' : screen === 'register' ? 'Start in the workspace that matches what you want to do.' : 'Use fictional details and a demo password. This account is stored in this browser.'}</p>
+          <p>{isLogin ? 'Use the email and demo password you created in this browser.' : (screen === 'register' ? 'Start in the workspace that matches what you want to do.' : isStudentDemo ? 'Try Skillowave with Maya Rahman’s existing demonstration account.' : 'Use fictional details and a demo password. This account is stored in this browser.')}</p>
         </header>
         {screen === 'register' ? (
           <ul className="auth-options" role="list">
-            {options.map(({ id, label, icon: Icon, description }) => (
-              <li key={id}>
-                <a className="auth-option" href={authLink('register/' + id)}>
+            {options.map(({ path, label, action, icon: Icon, description }) => (
+              <li key={path}>
+                <a className="auth-option" href={authLink(path)}>
                   <Icon size={24} aria-hidden="true" />
                   <h2>{label}</h2>
                   <p>{description}</p>
-                  <span>Continue as {id === 'company' ? 'a company' : 'a student'} <ArrowRight size={17} aria-hidden="true" /></span>
+                  <span>{action} <ArrowRight size={17} aria-hidden="true" /></span>
                 </a>
               </li>
             ))}
           </ul>
+        ) : isStudentDemo ? (
+          <section className="auth-panel" aria-labelledby="maya-demo-heading">
+            <h2 id="maya-demo-heading">Maya Rahman</h2>
+            <p className="auth-hint">Explore her sample projects, Career Roadmap, and Career Passport. Sign out when you’re ready to create your own student account.</p>
+            <div className="auth-demo">
+              {error && <p className="auth-error" role="alert">{error}</p>}
+              <button type="button" className="button button-primary" disabled={busy} onClick={() => void authenticate(startDemoStudent)}>Enter Maya's demo</button>
+            </div>
+          </section>
         ) : (
           <div className={isCompany ? "auth-company-layout" : undefined}>
             <div className="auth-panel">
@@ -120,12 +140,16 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
                 {error && <p className="auth-error" role="alert">{error}</p>}
                 <button type="submit" className="button button-primary" disabled={busy}>{busy ? 'Please wait…' : isLogin ? 'Log in' : isCompany ? 'Create company account' : 'Create demo account'}</button>
               </form>
-              {isLogin ? (
+              {screen === 'login' ? (
                 <div className="auth-demo">
                   <p>Try the existing student workspace with fictional data.</p>
                   <button type="button" className="button button-secondary" disabled={busy} onClick={() => void authenticate(startDemoStudent)}>Open student demo</button>
                 </div>
-              ) : <p className="auth-alternate"><a className="auth-text-link" href={authLink('register')}>Choose a different account type</a></p>}
+              ) : isLogin && accountLink !== 'start' ? (
+                <p className="auth-alternate"><a className="auth-text-link" href={authLink(accountLink)}>
+                  {loginRole === 'company' ? 'Create a company account' : 'Create a student account'}
+                </a></p>
+              ) : !isLogin && <p className="auth-alternate"><a className="auth-text-link" href={authLink('start')}>Choose a different role</a></p>}
             </div>
             {isCompany && <VerificationChecklist />}
           </div>

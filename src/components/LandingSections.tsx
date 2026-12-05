@@ -85,7 +85,7 @@ export function ClosingInvitation() {
         <h2 id="closing-heading">Your next opportunity starts with what you build today.</h2>
         <div>
           <p>Connect your education to practical experience, demonstrable skills, and a future you’re ready for.</p>
-          <a className="button closing-button" href={import.meta.env.BASE_URL + 'register'}>Start building with Skillowave</a>
+          <a className="button closing-button" href={import.meta.env.BASE_URL + 'start'}>Start building with Skillowave</a>
         </div>
       </div>
     </section>

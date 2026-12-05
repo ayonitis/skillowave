@@ -122,9 +122,9 @@ export function registerCompany(input: CompanyRegistration) {
   return register({ id: crypto.randomUUID(), role: 'company', email: normalizeEmail(input.email), companyName, username }, input.password)
 }
 
-export async function login(email: string, password: string) {
+export async function login(email: string, password: string, role?: Account['role']) {
   const account = records().find(item => item.email === normalizeEmail(email))
-  if (!account || password.length > 128 || await digestPassword(password, account.salt) !== account.digest) {
+  if (!account || (role && account.role !== role) || password.length > 128 || await digestPassword(password, account.salt) !== account.digest) {
     throw new Error('That email and password do not match a local demo account.')
   }
   return startSession(publicAccount(account))
