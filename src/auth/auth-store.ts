@@ -1,3 +1,5 @@
+import { demoCompany, demoCompanyId, demoProspectAccountIds } from './demo-company-data'
+
 type Credentials = { salt: string; digest: string }
 type AccountBase = { id: string; email: string }
 export type StudentAccount = AccountBase & { role: 'student'; name: string }
@@ -48,10 +50,11 @@ function records(): RecordWithCredentials[] {
 }
 
 export function isStudentAccountId(id: string) {
-  return id === demoStudentId || records().some(account => account.id === id && account.role === 'student')
+  return id === demoStudentId || demoProspectAccountIds.some(accountId => accountId === id) || records().some(account => account.id === id && account.role === 'student')
 }
 
 export function registeredCompanyName(id: string) {
+  if (id === demoCompanyId) return demoCompany.companyName
   const account = records().find(item => item.id === id)
   return account?.role === 'company' ? account.companyName : undefined
 }
@@ -67,6 +70,7 @@ export function activeAccount(): Account | null {
   try {
     const id = localStorage.getItem(sessionKey)
     if (id === demoStudentId) return demoStudent
+    if (id === demoCompanyId) return demoCompany
     const account = records().find(item => item.id === id)
     return account ? publicAccount(account) : null
   } catch { return null }
@@ -75,6 +79,10 @@ export function activeAccount(): Account | null {
 function startSession(account: Account) {
   localStorage.setItem(sessionKey, account.id)
   return account
+}
+
+export function startDemoCompany() {
+  return startSession(demoCompany)
 }
 
 export function startDemoStudent() {

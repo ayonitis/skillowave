@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { canLeaveWorkspaceDraft, permitAuthNavigation } from './workspace/unsaved-draft'
 import { activeAccount, demoStudentId, scopeStudentStorage, sessionKey, signOut, type Account } from './auth/auth-store'
+import { demoCompanyId } from './auth/demo-company-data'
 import { AuthPage } from './auth/AuthPage'
 import { DashboardPage, workspacePageFromPath } from './dashboard/DashboardPage'
 import { jobsPath } from './recruitment/jobs'
@@ -39,7 +40,7 @@ export function resolveApplication() {
   const screen = authentication[path]
 
   function enter(user: Account) {
-    if (!next.startsWith('/') || next.startsWith('//')) {
+    if (user.id === demoCompanyId || !next.startsWith('/') || next.startsWith('//')) {
       window.location.replace(home(user))
       return
     }
@@ -99,7 +100,7 @@ export function resolveApplication() {
       if (account.id === demoStudentId) sessionStorage.setItem(finishedDemoKey, 'true')
       signOut()
       permitAuthNavigation()
-      window.location.replace(base + (account.role === 'student' ? 'login/student' : 'login'))
+      window.location.replace(base + (account.role === 'student' ? 'login/student' : account.id === demoCompanyId ? 'login/company' : 'login'))
     }
     if (account.role === 'company') return (
       <Suspense fallback={<p role="status">Loading company workspace…</p>}>

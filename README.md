@@ -72,6 +72,8 @@ Coursework teaches theory and methods. Students may still need structured practi
 
 ### Recruiter
 
+Choose **Start building → Continue as Recruiter → Start Demo — XYZ Company** for a fictional profile, vacancies, application packets, and opted-in Discovery examples. Demo edits stay in this browser and remain on re-entry. Regular company sign-in and registration are also available.
+
 1. Choose **Start building → Continue as Recruiter** and sign in or register a fictional company.
 2. Save company details and preview public fields. Company verification is optional for using the workspace.
 3. Save a vacancy draft, fill the required fields and a future deadline, then publish.

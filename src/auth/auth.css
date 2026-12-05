@@ -43,3 +43,7 @@
   .auth-options { grid-template-columns: minmax(0, 1fr); }
   .auth-bar.shell { width: calc(100% - 32px); }
 }
+
+.auth-recruiter-demo { display: grid; justify-items: start; gap: 8px; padding: clamp(15px, 4vw, 22px); margin-bottom: 14px; border: 1px solid var(--color-line); border-radius: 12px; background: #edf2e9; }
+.auth-recruiter-demo .button { white-space: normal; text-align: start; }
+.auth-recruiter-demo p { color: var(--color-muted); font-size: .9rem; }

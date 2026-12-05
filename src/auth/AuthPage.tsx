@@ -7,7 +7,7 @@ type Screen = 'login' | 'student-login' | 'company-login' | 'register' | 'studen
 
 const options = [
   { path: 'start/student', label: "I'm a Student", action: 'Continue as Student', icon: GraduationCap, description: 'Explore learning tools, build projects, develop skills, and prepare for your career.' },
-  { path: 'login/company', label: "I'm a Recruiter", action: 'Continue as Recruiter', icon: Building2, description: 'Explore company profiles, job recruitment, applicants, and student talent.' },
+  { path: 'login/company', label: "I'm a Company Recruiter", action: 'Continue as Recruiter', icon: Building2, description: 'Explore company profiles, job recruitment, applicants, and student talent.' },
 ] as const
 
 const headings: Record<Screen, string> = {
@@ -129,6 +129,14 @@ export function AuthPage({ screen, canRegisterStudent, onAuthenticated }: { scre
           </section>
         ) : (
           <div className={isCompany ? "auth-company-layout" : undefined}>
+            {loginRole === 'company' && (
+              <section className="auth-recruiter-demo" aria-label="Recruiter demo">
+                <button type="button" className="button button-primary compact" disabled={busy} onClick={() => void authenticate(
+                  () => import('./demo-company').then(module => module.enterDemoCompany()),
+                )}>Start Demo — XYZ Company</button>
+                <p>Explore Skillowave as a recruiter using a preloaded demo company account. No registration required.</p>
+              </section>
+            )}
             <div className="auth-panel">
               <form onSubmit={submit} className="auth-form">
                 {screen === 'student' && <label>Full name<input name="name" type="text" autoComplete="name" required maxLength={120} /></label>}

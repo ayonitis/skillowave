@@ -1,3 +1,4 @@
+import { demoCompanyId } from '../auth/demo-company-data'
 import { ArrowRight, BriefcaseBusiness, Building2, Compass, Fingerprint, LogOut, Menu, Settings, UsersRound } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { activeAccount, type CompanyAccount } from '../auth/auth-store'
@@ -154,6 +155,7 @@ export function CompanyPortal({ account, section, onSignOut }: { account: Compan
           </nav>
         </div>
         <main id="company-main" className="company-main" tabIndex={-1}>
+          {account.id === demoCompanyId && <p className="company-eyebrow">Demo account · XYZ Company</p>}
           {section === '' && <CompanyHub account={account} />}
           {section === 'profile' && <CompanyProfilePage account={account} />}
           {section === 'jobs' && <CompanyJobs account={account} />}

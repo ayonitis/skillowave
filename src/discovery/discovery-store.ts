@@ -1,4 +1,5 @@
 import { activeAccount, demoStudentId, isStudentAccountId } from '../auth/auth-store'
+import { demoCompanyId, demoProspectAccountIds } from '../auth/demo-company-data'
 import { defaultPassport, passportProjects, passportSkills, safeWebAddress, type Passport } from '../passport/passport-data'
 import { loadPassport } from '../passport/passport-storage'
 import { sampleReviewerNote } from '../projects/project-evaluation'
@@ -175,14 +176,16 @@ function readDiscovery(accountId: string): DiscoveryRecord | undefined {
   return { id, preferences, profile: profileFrom(raw.profile, id, preferences) }
 }
 
-function directory() {
+function directory(companyId: string) {
+  const isDemoCompany = companyId === demoCompanyId
   const profiles: DiscoveryProfile[] = []
   try {
     for (let index = 0; index < localStorage.length; index++) {
       const key = localStorage.key(index)
       if (!key?.startsWith(discoveryStoragePrefix)) continue
       const accountId = key.slice(discoveryStoragePrefix.length)
-      if (!isStudentAccountId(accountId)) continue
+      const isDemoProspect = demoProspectAccountIds.some(id => id === accountId)
+      if (isDemoCompany !== isDemoProspect || !isStudentAccountId(accountId)) continue
       const profile = readDiscovery(accountId)?.profile
       if (profile) profiles.push(profile)
     }
@@ -193,7 +196,8 @@ function directory() {
 }
 
 export function loadDiscoverableStudents() {
-  return activeAccount()?.role === 'company' ? directory() : []
+  const account = activeAccount()
+  return account?.role === 'company' ? directory(account.id) : []
 }
 
 export function loadDiscoveryPreferences() {
@@ -339,14 +343,14 @@ export function loadStudentInvitations() {
 export function loadCompanyInvitations() {
   const account = activeAccount()
   if (account?.role !== 'company') return []
-  const profiles = new Map(directory().map(profile => [profile.id, profile.name]))
+  const profiles = new Map(directory(account.id).map(profile => [profile.id, profile.name]))
   return invitationRecords().filter(invitation => invitation.companyId === account.id)
     .map(invitation => invitationView(invitation, profiles.get(invitation.studentId)))
 }
 
 export function sendInvitation(studentId: string, jobId: string, message: string) {
   return withAccountWrite('company', companyId => {
-    const profile = directory().find(profile => profile.id === studentId)
+    const profile = directory(companyId).find(profile => profile.id === studentId)
     if (!profile) throw new Error('This student is no longer discoverable.')
     const job = findCompanyJob(jobId)
     if (!job || job.companyId !== companyId || isClosed(job)) {
