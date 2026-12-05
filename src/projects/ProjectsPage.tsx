@@ -9,7 +9,7 @@ export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMento
   projectId?: string
   activity: ProjectActivity
   onOpen: (id?: string) => void
-  onUpdate: (id: string, update: (progress: ProjectProgress) => ProjectProgress) => void
+  onUpdate: (id: string, update: (progress: ProjectProgress) => ProjectProgress) => Promise<boolean>
   onOpenPassport: () => void
   onAskMentor: (prompt: string, mode: 'tutor' | 'project') => void
 }) {
@@ -30,13 +30,14 @@ export function ProjectsPage({ projectId, activity, onOpen, onUpdate, onAskMento
     })
   }
 
-  function confirm(record: Omit<ProjectSubmissionRecord, 'id' | 'submittedAt'>) {
+  async function confirm(record: Omit<ProjectSubmissionRecord, 'id' | 'submittedAt'>) {
     if (!project) return
-    onUpdate(project.id, previous => ({
+    const saved = await onUpdate(project.id, previous => ({
       ...previous,
       status: 'Submitted',
       submissions: [{ ...record, id: crypto.randomUUID(), submittedAt: new Date().toISOString() }, ...previous.submissions],
     }))
+    if (!saved) return
     setSubmissionFor(null)
     setNotice('Submission saved in this browser. Sample feedback is available to preview.')
     focusContent()

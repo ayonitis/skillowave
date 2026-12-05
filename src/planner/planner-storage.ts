@@ -75,10 +75,6 @@ export function loadPlannerData(): PlannerData {
   }
 }
 
-export function savePlannerData(data: PlannerData) {
-  write(plannerStorageKey, data)
-}
-
 export function loadPlannerDismissed(): string[] {
   const saved = read(plannerDismissedStorageKey)
   return Array.isArray(saved) ? [...new Set(saved.filter((entry): entry is string => isText(entry, 120)))] : []

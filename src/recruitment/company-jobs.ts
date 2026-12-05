@@ -54,8 +54,11 @@ function persist(jobs: CompanyJob[]) {
   }
 }
 
-function withCompanyWrite<T>(update: (jobs: CompanyJob[], companyId: string) => T) {
+function withCompanyWrite<T>(update: (jobs: CompanyJob[], companyId: string) => T, expectedCompanyId?: string) {
   const companyId = currentCompany().id
+  if (expectedCompanyId !== undefined && expectedCompanyId !== companyId) {
+    return Promise.reject(new Error('The active company has changed. Sign in again to continue.'))
+  }
   const run = () => {
     if (currentCompany().id !== companyId) throw new Error('The active company has changed. Sign in again to continue.')
     return update(records(), companyId)
@@ -113,7 +116,7 @@ function ownVacancy(jobs: CompanyJob[], companyId: string, id: string, updatedAt
   return job
 }
 
-export function saveCompanyJob(input: JobFields, options: { id?: string; updatedAt?: string; publish?: boolean } = {}) {
+export function saveCompanyJob(input: JobFields, options: { id?: string; updatedAt?: string; publish?: boolean; expectedCompanyId: string }) {
   return withCompanyWrite((jobs, companyId) => {
     if (!publicCompanyById(companyId)) throw new Error('A company profile is required to create a vacancy.')
     const previous = options.id ? ownVacancy(jobs, companyId, options.id, options.updatedAt) : undefined
@@ -131,7 +134,7 @@ export function saveCompanyJob(input: JobFields, options: { id?: string; updated
     }
     persist(previous ? jobs.map(job => job.id === previous.id ? updated : job) : [updated, ...jobs])
     return updated
-  })
+  }, options.expectedCompanyId)
 }
 
 export function changeCompanyJob(job: Job, action: 'publish' | 'close' | 'reopen' | 'delete') {

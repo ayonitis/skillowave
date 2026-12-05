@@ -1,6 +1,6 @@
 import { activeAccount, demoStudentId } from '../auth/auth-store'
 import { publicCompanyById } from '../company/company-profile'
-import { companyJobsLock, findCompanyJob } from './company-jobs'
+import { companyJobsLock, findCompanyJob, loadCompanyJobs } from './company-jobs'
 import { companies, isClosed, jobs, type Job } from './jobs'
 
 export const recruitmentStorageKey = 'skillowave.recruitment.v1'
@@ -174,9 +174,10 @@ function currentId(role: 'student' | 'company') {
   return account?.role === role ? account.id : undefined
 }
 
-async function mutate<T>(role: 'student' | 'company', update: (accountId: string) => T) {
+async function mutate<T>(role: 'student' | 'company', update: (accountId: string) => T, expectedAccountId?: string) {
   const id = currentId(role)
   if (!id) throw new Error('Sign in to access this recruitment workspace.')
+  if (expectedAccountId !== undefined && id !== expectedAccountId) throw new Error('Your account changed. Sign in again and retry.')
   const guardedUpdate = () => {
     if (currentId(role) !== id) throw new Error('Your account changed. Sign in again and retry.')
     return update(id)
@@ -189,13 +190,13 @@ export function loadSavedJobs() {
   return id ? readPrivate(id).savedIds : []
 }
 
-export function toggleSavedJob(id: string) {
+export function toggleSavedJob(id: string, expectedStudentId: string) {
   return mutate('student', studentId => {
     const state = readPrivate(studentId)
     state.savedIds = state.savedIds.includes(id) ? state.savedIds.filter(saved => saved !== id) : [...state.savedIds, id]
     write(privateKey(studentId), state)
     return state.savedIds
-  })
+  }, expectedStudentId)
 }
 
 export function loadDrafts() {
@@ -206,13 +207,13 @@ export function loadDrafts() {
   return Object.fromEntries(Object.entries(state.drafts).filter(([jobId]) => !submitted.has(jobId)))
 }
 
-export function saveDraft(jobId: string, draft: ApplicationDraft) {
+export function saveDraft(jobId: string, draft: ApplicationDraft, expectedStudentId: string) {
   return mutate('student', studentId => {
     const state = readPrivate(studentId)
     if (studentApplications(studentId, state).some(app => app.jobId === jobId)) return
     state.drafts[jobId] = draft
     write(privateKey(studentId), state)
-  })
+  }, expectedStudentId)
 }
 
 export function loadApplications() {
@@ -224,7 +225,7 @@ export function hasSubmitted(jobId: string) {
   return loadApplications().some(app => app.jobId === jobId)
 }
 
-export function submitApplication(job: Job, _companyName: string, packet: ApplicationPacket) {
+export function submitApplication(job: Job, packet: ApplicationPacket, expectedStudentId: string) {
   return mutate('student', studentId => {
     const liveJob = jobs.find(item => item.id === job.id) ?? findCompanyJob(job.id)
     if (!liveJob || isClosed(liveJob)) throw new Error('This vacancy is closed and can no longer accept applications.')
@@ -261,7 +262,7 @@ export function submitApplication(job: Job, _companyName: string, packet: Applic
       write(privateKey(studentId), { ...state, applications: [application, ...state.applications] })
     }
     return application
-  })
+  }, expectedStudentId)
 }
 
 function nextStatus(app: SubmittedApplication, status: ApplicationStatus): SubmittedApplication {
@@ -293,7 +294,9 @@ function isOwnedApplication(app: SubmittedApplication, companyId: string) {
 
 export function loadCompanyApplications() {
   const id = currentId('company')
-  return id ? readShared().filter(app => isOwnedApplication(app, id)) : []
+  if (!id) return []
+  const jobs = new Set(loadCompanyJobs().filter(job => job.lifecycle !== 'draft').map(job => job.id))
+  return readShared().filter(app => app.companyId === id && jobs.has(app.jobId))
 }
 
 export function updateApplicationStatus(reference: string, status: RecruiterApplicationStatus, expectedUpdatedAt?: string) {

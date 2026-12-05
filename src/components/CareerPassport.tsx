@@ -16,7 +16,7 @@ export function CareerPassport() {
           <p className="passport-kicker"><Fingerprint size={18} aria-hidden="true" /> Career Passport</p>
           <h2 id="passport-title">Don’t just tell employers what you know. Show them what you’ve built.</h2>
           <p>Your Career Passport is a professional profile you control. Bring together demonstrated skills, completed projects and submissions, feedback, and evidence from your portfolio or GitHub. Add courses, certifications, and achievements to a timeline that shows how your work develops.</p>
-          <p className="passport-privacy"><LockKeyhole size={19} aria-hidden="true" /> <span><strong>You choose what to share.</strong> In the planned sharing flow, employers would only see what you choose to make available.</span></p>
+          <p className="passport-privacy"><LockKeyhole size={19} aria-hidden="true" /> <span><strong>You choose what to share.</strong> The local prototype lets you choose what to show in Passport previews, Talent Discovery, and individual applications.</span></p>
         </div>
 
         <article className="passport-preview" aria-labelledby="passport-preview-title">

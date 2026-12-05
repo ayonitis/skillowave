@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, Building2, ClipboardList, GraduationCap } from 'lucide-react'
 import { login, registerCompany, registerStudent, startDemoStudent, type Account } from './auth-store'
 import './auth.css'
@@ -45,6 +45,7 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
   const submitting = useRef(false)
   const isLogin = screen === 'login'
   const isCompany = screen === 'company'
+  useEffect(() => { document.title = headings[screen] + ' · Skillowave' }, [screen])
 
   async function authenticate(action: () => Account | Promise<Account>) {
     if (submitting.current) return

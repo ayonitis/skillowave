@@ -41,7 +41,7 @@ export function ApplicationFlow({ job, company, account }: { job: Job; company: 
     setConfirmed(false)
     setUnsaved(true)
     try {
-      await saveDraft(job.id, next)
+      await saveDraft(job.id, next, account.id)
       if (revision !== draftRevision.current) return
       setUnsaved(false)
       setError('')
@@ -76,7 +76,7 @@ export function ApplicationFlow({ job, company, account }: { job: Job; company: 
     }
     try {
       setSubmitting(true)
-      setExisting(await submitApplication(job, company.name, packet))
+      setExisting(await submitApplication(job, packet, account.id))
       setSubmittedNow(true)
       setUnsaved(false)
       setError('')

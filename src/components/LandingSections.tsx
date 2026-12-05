@@ -1,5 +1,5 @@
 import {
-  BookOpen, Compass, Fingerprint, Hammer, Handshake, MessagesSquare, Network, Presentation, Waypoints,
+  BookOpen, Compass, Fingerprint, Hammer, Handshake, MessagesSquare, Network,
 } from 'lucide-react'
 import './landing-sections.css'
 
@@ -7,16 +7,13 @@ const stages = [
   { name: 'Learn', icon: BookOpen, description: 'Get personalized academic guidance, identify skill gaps, and explore career pathways.' },
   { name: 'Build', icon: Hammer, description: 'Turn what you learn into small, practical projects with clear objectives, deliverables, and estimated effort.' },
   { name: 'Prove', icon: Fingerprint, description: 'Submit your work, receive structured feedback, and collect evidence of what you can do.' },
-  { name: 'Connect', icon: Network, description: 'Discover industry challenges, mentorship, internships, and career opportunities as they become available.' },
+  { name: 'Connect', icon: Network, description: 'Explore demo vacancies and choose whether companies can find your work.' },
 ]
 
 const opportunities = [
-  { name: 'Employer-sponsored challenges', icon: Compass },
-  { name: 'Industry-inspired projects', icon: Waypoints },
-  { name: 'Technical workshops', icon: Presentation },
-  { name: 'Mentorship opportunities', icon: MessagesSquare },
-  { name: 'Internship opportunities', icon: BookOpen },
-  { name: 'Opt-in talent discovery', icon: Handshake },
+  { name: 'Browse and apply for demo vacancies', icon: Compass },
+  { name: 'Track applications and recruiter invitations', icon: MessagesSquare },
+  { name: 'Opt-in Talent Discovery', icon: Handshake },
 ]
 
 export function StudentJourney() {
@@ -46,7 +43,7 @@ export function IndustryConnection() {
         <div className="milestone-intro">
           <p className="section-label">Industry ecosystem demo</p>
           <h2 id="industry-heading">Connecting students with industry</h2>
-          <p>Explore fictional vacancies and practice sharing your project evidence in a job application.</p>
+          <p>Browse fictional vacancies, apply with selected project evidence, or try opt-in Talent Discovery in the same browser.</p>
           <ol className="industry-path" role="list" aria-label="Path from student work to industry">
             <li>Student projects</li>
             <li>Demonstrated skills</li>
@@ -59,7 +56,7 @@ export function IndustryConnection() {
             <li key={name}><Icon size={20} strokeWidth={1.65} aria-hidden="true" /><span>{name}</span></li>
           ))}
         </ul>
-        <p className="opportunity-note">Talent discovery would use only the Career Passport details you choose to share.</p>
+        <p className="opportunity-note">Talent Discovery has its own sharing settings. Employer-sponsored challenges, workshops, and mentorship are planned.</p>
       </div>
     </section>
   )

@@ -10,7 +10,7 @@ const capabilities = [
   {
     icon: MessageCircle,
     title: 'AI Mentor',
-    description: 'Get on-demand guidance based on your academic background, current knowledge, and career interests.',
+    description: 'Try scripted guidance for coursework, project ideas, and career preparation in the demo.',
   },
   {
     icon: Compass,
@@ -69,7 +69,7 @@ export function LearningExperience() {
         <div>
           <header className="learning-heading">
             <h2 id="learning-title">A learning experience that understands your journey</h2>
-            <p>The planned learning tools help you organize your classes and make time to practice the skills you want to build.</p>
+            <p>Try the local planning and project tools to organize classes and make time to practice the skills you want to build.</p>
           </header>
           <ul className="learning-capabilities" role="list">
             {capabilities.map(({ icon: Icon, title, description }) => (

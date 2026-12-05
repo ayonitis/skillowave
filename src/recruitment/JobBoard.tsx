@@ -1,3 +1,4 @@
+import { invitationsPath } from '../discovery/discovery-store'
 import { ArrowRight, Bookmark, BriefcaseBusiness, MapPin, Search } from 'lucide-react'
 import { useState } from 'react'
 import {
@@ -30,6 +31,7 @@ export function JobNavigation({ active }: { active: JobTab }) {
       {tabs.map(tab => (
         <a key={tab.id} href={tab.href} aria-current={tab.id === active ? 'page' : undefined}>{tab.label}</a>
       ))}
+      <a href={invitationsPath}>Invitations</a>
     </nav>
   )
 }

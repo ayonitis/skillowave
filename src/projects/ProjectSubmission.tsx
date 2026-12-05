@@ -6,7 +6,7 @@ import './project-submission.css'
 type SubmissionDraft = Omit<ProjectSubmissionRecord, 'id' | 'submittedAt'>
 type SubmissionProps = {
   projectTitle: string
-  onConfirm: (record: SubmissionDraft) => void
+  onConfirm: (record: SubmissionDraft) => Promise<void>
   onCancel: () => void
 }
 
@@ -53,6 +53,7 @@ export function ProjectSubmission({ projectTitle, onConfirm, onCancel }: Submiss
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   useUnsavedDraft(dirty)
+  const [saving, setSaving] = useState(false)
   const [review, setReview] = useState<SubmissionDraft | null>(null)
 
   useEffect(() => {
@@ -173,7 +174,10 @@ export function ProjectSubmission({ projectTitle, onConfirm, onCancel }: Submiss
         <>
           <SubmissionReview draft={review} />
           <div className="project-submission-actions">
-            <button type="button" className="button button-primary compact" onClick={() => onConfirm(review)}>Confirm submission</button>
+            <button type="button" className="button button-primary compact" disabled={saving} onClick={async () => {
+              setSaving(true)
+              try { await onConfirm(review) } finally { setSaving(false) }
+            }}>{saving ? 'Saving…' : 'Confirm submission'}</button>
             <button type="button" className="button button-secondary compact" onClick={() => setReview(null)}>Edit submission</button>
             <button type="button" className="button button-secondary compact" onClick={onCancel}>Cancel submission</button>
           </div>

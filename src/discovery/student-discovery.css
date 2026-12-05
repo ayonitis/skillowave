@@ -1,0 +1,192 @@
+.student-discovery {
+  width: min(100%, 1160px);
+  margin-inline: auto;
+  padding: clamp(18px, 4vw, 48px);
+  display: grid;
+  gap: 18px;
+  overflow-wrap: anywhere;
+}
+
+.student-discovery-heading h1 {
+  margin-block: 4px 7px;
+  color: var(--color-ink);
+  font-size: clamp(1.9rem, 4vw, 3.05rem);
+  font-weight: 720;
+  letter-spacing: -.04em;
+  line-height: 1.1;
+}
+
+.student-discovery-kicker {
+  color: var(--color-brand);
+  font-size: .8rem;
+  font-weight: 720;
+}
+
+.student-discovery-heading > p:last-child,
+.student-discovery-panel > p,
+.student-discovery-feedback { color: var(--color-muted); }
+
+.student-discovery-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+
+.student-discovery-stack, .student-invite-list { display: grid; gap: 14px; }
+
+.student-discovery-panel {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(14px, 2.6vw, 24px);
+  border: 1px solid var(--color-line);
+  border-radius: 10px;
+  background: var(--color-sheet);
+  font-size: .91rem;
+}
+
+.student-discovery-panel h2, .student-discovery-dialog h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -.03em;
+}
+
+.student-discovery-panel fieldset { display: grid; padding: 0; }
+.student-discovery-panel legend { padding-block: 6px; font-weight: 670; }
+.student-discovery-panel fieldset + fieldset { border-top: 1px solid var(--color-line); }
+.student-discovery-choices { display: grid; }
+
+.student-discovery-choice {
+  display: flex;
+  align-items: start;
+  gap: 9px;
+  padding-block: 9px;
+  min-height: 44px;
+  cursor: pointer;
+}
+
+.student-discovery-choice:has(input:disabled) { cursor: default; }
+
+.student-discovery-choice input {
+  width: 17px;
+  height: 17px;
+  margin-top: 2px;
+  flex: none;
+  accent-color: var(--color-brand);
+}
+
+.student-discovery-choice span { font-weight: 650; }
+.student-discovery-choice small {
+  display: block;
+  color: var(--color-muted);
+  font-size: .82rem;
+  font-weight: 450;
+}
+
+.student-discovery-control { border-top: 3px solid #e8b85c; }
+.student-discovery-control > svg, .student-invite-empty svg { color: var(--color-brand); }
+.student-discovery-status {
+  display: inline-block;
+  padding: 3px 8px;
+  color: var(--color-brand);
+  background: #ecf0e9;
+  border-radius: 5px;
+  font-size: .8rem;
+  font-weight: 720;
+}
+
+.student-discovery-status[data-status="pending"] { color: #6c4d13; background: #f8eccb; }
+.student-discovery-status[data-status="active"] { color: #174a3a; background: #e0efe2; }
+
+.student-discovery-actions, .student-discovery-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 13px;
+}
+
+.student-discovery-control .student-discovery-actions { align-items: start; flex-direction: column; }
+.student-discovery-actions .button, .student-invite-empty .button { white-space: normal; text-align: left; }
+.student-discovery-actions .button:disabled { opacity: .58; cursor: default; }
+.student-discovery-text-link, .student-discovery-links a {
+  color: var(--color-brand);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 650;
+}
+
+.student-discovery-text-link { min-height: 34px; }
+.student-discovery-feedback { display: flex; align-items: flex-start; gap: 5px; font-size: .84rem; }
+.student-discovery-feedback svg, .student-discovery-actions svg { flex: none; }
+.student-discovery-error { color: #8d2d24 !important; border-left: 3px solid #bc6656; padding: 6px 8px; background: #faefeb; }
+
+.student-discovery-dialog {
+  width: min(650px, calc(100vw - 28px));
+  max-height: 85dvh;
+  margin: auto;
+  padding: clamp(15px, 3vw, 25px);
+  color: var(--color-ink);
+  background: var(--color-paper);
+  border: 1px solid var(--color-line);
+  border-radius: 12px;
+  overflow: auto;
+  overflow-wrap: anywhere;
+}
+
+.student-discovery-dialog::backdrop { background: #10281f66; }
+.student-discovery-dialog > header { display: flex; align-items: start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.student-discovery-icon { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--color-line); border-radius: 8px; }
+.student-discovery-preview-content {
+  display: grid;
+  gap: 12px;
+  margin-top: 13px;
+  padding: 15px;
+  border: 1px solid var(--color-line);
+  border-radius: 8px;
+  background: var(--color-sheet);
+}
+
+.student-discovery-preview-content h3 { font-size: 1.12rem; font-weight: 720; }
+.student-discovery-preview-content h4 { font-weight: 700; margin-bottom: 4px; }
+.student-discovery-preview-content p { color: var(--color-muted); white-space: pre-wrap; }
+.student-discovery-preview-list { display: grid; gap: 6px; }
+
+.student-invite > header {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+}
+
+.student-invite-mark {
+  display: grid;
+  place-items: center;
+  width: 43px;
+  height: 43px;
+  border-radius: 7px;
+  color: var(--color-brand);
+  background: #e8efe8;
+}
+
+.student-invite-company { display: flex; align-items: start; gap: 8px; margin-top: 3px; color: var(--color-muted); }
+.student-invite-company img { object-fit: contain; border-radius: 7px; }
+.student-invite-company summary { color: var(--color-brand); font-weight: 650; cursor: pointer; }
+.student-invite-company details[open] { margin-top: 4px; }
+.student-invite-company details p, .student-invite-company details ul { margin-top: 4px; }
+.student-invite-message { white-space: pre-wrap; }
+.student-invite dl { display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: .81rem; }
+.student-invite dt { color: var(--color-muted); }
+.student-invite dd { font-weight: 650; }
+.student-invite-empty .button { justify-self: start; }
+
+@media (max-width: 750px) {
+  .student-discovery-layout { grid-template-columns: minmax(0, 1fr); }
+  .student-discovery-control { grid-row: 1; }
+}
+
+@media (max-width: 420px) {
+  .student-invite > header { grid-template-columns: minmax(0, 1fr) auto; }
+  .student-invite-mark { display: none; }
+}

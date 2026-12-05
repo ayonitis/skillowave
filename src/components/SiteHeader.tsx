@@ -35,7 +35,7 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="account-actions">
-            <a className="login-link" href={import.meta.env.BASE_URL + 'login'}>Login</a>
+            <a className="login-link" href={import.meta.env.BASE_URL + 'login'}>Log in</a>
             <a className="button button-primary compact" href={import.meta.env.BASE_URL + 'register'}>Start building</a>
           </div>
         </div>

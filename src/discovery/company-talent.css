@@ -1,0 +1,48 @@
+.talent-intro { border-inline-start: 3px solid #e8b85c; padding-inline-start: 16px; }
+.talent-tabs { display: flex; flex-wrap: wrap; gap: 6px 16px; border-bottom: 1px solid var(--color-line); margin-bottom: 18px; }
+.talent-tabs a, .talent-back { display: inline-flex; gap: 7px; align-items: center; min-height: 44px; color: var(--color-brand); font-size: .9rem; font-weight: 670; }
+.talent-tabs a { border-bottom: 2px solid transparent; padding-inline: 4px; }
+.talent-tabs a[aria-current="page"] { border-color: var(--color-brand); }
+.talent-tabs a:hover, .talent-back:hover { text-decoration: underline; text-underline-offset: 3px; }
+.talent-back { margin-bottom: 8px; }
+.talent-filters label, .talent-invite label { display: grid; min-width: 0; gap: 5px; font-weight: 640; font-size: .86rem; }
+.talent-filters input, .talent-filters select, .talent-invite textarea, .talent-invite select {
+  width: 100%; min-width: 0; min-height: 44px; border: 1px solid #8b9d91; border-radius: 6px; padding: 7px 9px;
+  color: var(--color-ink); background: var(--color-sheet); font-weight: 490;
+}
+.talent-search { display: flex; align-items: center; gap: 8px; padding-inline: 9px; border: 1px solid #8b9d91; border-radius: 6px; }
+.talent-search:focus-within { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+.talent-search input { border: none; }
+.talent-search input:focus-visible { outline: none; }
+.talent-search svg, .talent-job-label svg { flex: none; color: var(--color-brand); }
+.talent-filter-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 146px), 1fr)); gap: 10px; }
+.talent-job-label, .talent-filter-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.talent-filter-footer p { font-size: .85rem; }
+.talent-count { margin: 14px 0 8px; font-size: .88rem; font-weight: 650; }
+.talent-results, .talent-detail-grid { display: grid; gap: 13px; min-width: 0; }
+.talent-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.talent-detail-grid { grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; }
+.talent-results > *, .talent-detail-grid > * { min-width: 0; }
+.talent-card { align-content: start; }
+.talent-card .button { align-self: end; }
+.talent-skills, .talent-links { display: flex; flex-wrap: wrap; gap: 6px; }
+.talent-skills li, .talent-kind { display: inline-flex; color: var(--color-brand); background: #e6eee7; border-radius: 5px; font-size: .77rem; font-weight: 660; padding: 3px 7px; }
+.talent-match { border-inline-start: 3px solid #e8b85c; padding: 6px 9px; background: #fbf4df; color: var(--color-ink); display: grid; gap: 4px; font-size: .85rem; }
+.talent-evidence { display: grid; gap: 8px; margin-top: 5px; }
+.talent-evidence > li { border-top: 1px solid var(--color-line); padding-top: 8px; }
+.talent-detail { gap: 20px; }
+.talent-invite { border-top: 3px solid #e8b85c; }
+.talent-invite form, .talent-sent { display: grid; gap: 10px; }
+.talent-invite textarea { resize: vertical; }
+.talent-links a { text-decoration: underline; text-underline-offset: 3px; color: var(--color-brand); }
+.talent-sent-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; }
+.talent-sent-card > p { white-space: pre-wrap; }
+.talent-reference { font-size: .8rem; }
+.talent-empty svg { color: var(--color-brand); }
+.company-main p.talent-error { color: #8e291e; }
+@media (max-width: 830px) {
+  .talent-detail-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 540px) {
+  .talent-results { grid-template-columns: minmax(0, 1fr); }
+}

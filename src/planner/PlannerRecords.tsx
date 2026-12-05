@@ -115,8 +115,8 @@ type PlannerEditorProps = {
   data: PlannerData
   date: string
   roadmap?: RoadmapHandoff
-  onSave: (record: Course | Assignment | Exam | StudySession) => void
-  onDelete: () => void
+  onSave: (record: Course | Assignment | Exam | StudySession) => Promise<boolean>
+  onDelete: () => Promise<boolean>
   onClose: () => void
 }
 
@@ -140,6 +140,7 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
   const dialog = useRef<HTMLDialogElement>(null)
   const dialogTitle = useId()
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [saving, setSaving] = useState(false)
   const [dirty, setDirty] = useState(false)
   useUnsavedDraft(dirty)
   const cancelDelete = useRef<HTMLButtonElement>(null)
@@ -162,6 +163,16 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
     if (confirmDelete) cancelDelete.current?.focus()
   }, [confirmDelete])
 
+  async function apply(change: () => Promise<boolean>) {
+    if (saving) return
+    setSaving(true)
+    try {
+      if (!await change()) setScheduleError('Could not save this change. Check browser storage and try again.')
+    } finally {
+      setSaving(false)
+    }
+  }
+
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
@@ -181,21 +192,18 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
         setScheduleError(issue)
         return
       }
-      dialog.current?.close()
-      onSave(entry)
+      void apply(() => onSave(entry))
       return
     }
-    dialog.current?.close()
-
     switch (kind) {
       case 'courses':
-        onSave({ id: recordId, name: text('name'), code: text('code') })
+        void apply(() => onSave({ id: recordId, name: text('name'), code: text('code') }))
         break
       case 'assignments':
-        onSave({ ...common, title: text('title'), priority: text('priority') === 'High' ? 'High' : 'Normal', completed: assignment?.completed ?? false, description: text('description') })
+        void apply(() => onSave({ ...common, title: text('title'), priority: text('priority') === 'High' ? 'High' : 'Normal', completed: assignment?.completed ?? false, description: text('description') }))
         break
       case 'exams':
-        onSave({ ...common, type: text('type'), status: text('status') as Exam['status'] })
+        void apply(() => onSave({ ...common, type: text('type'), status: text('status') as Exam['status'] }))
         break
     }
   }
@@ -266,7 +274,7 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
             </button>
           )}
           <button type="button" className="button button-secondary compact" onClick={() => dialog.current?.close()}>Cancel</button>
-          <button type="submit" className="button button-primary compact">Save {singular}</button>
+          <button type="submit" disabled={saving} className="button button-primary compact">{saving ? 'Saving…' : 'Save ' + singular}</button>
         </div>
         {confirmDelete && (
           <section className="planner-record-confirm" aria-label="Confirm removal">
@@ -275,9 +283,8 @@ export function PlannerEditor({ kind, id, data, date, roadmap, onSave, onDelete,
               setConfirmDelete(false)
               deleteTrigger.current?.focus()
             }}>Keep {singular}</button>
-            <button type="button" className="button button-primary compact" onClick={() => {
-              dialog.current?.close()
-              onDelete()
+            <button type="button" className="button button-primary compact" disabled={saving} onClick={async () => {
+              await apply(onDelete)
               requestAnimationFrame(() => {
                 if (document.activeElement === document.body) document.getElementById('workspace-main')?.focus()
               })

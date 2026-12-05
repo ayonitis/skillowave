@@ -19,7 +19,7 @@ function statusOf(job: Job): JobStatus {
   return isClosed(job) ? 'Expired' : 'Published'
 }
 
-function JobEditor({ job, onCancel, onSaved }: { job?: Job; onCancel: () => void; onSaved: (message: string) => void }) {
+function JobEditor({ job, accountId, onCancel, onSaved }: { job?: Job; accountId: string; onCancel: () => void; onSaved: (message: string) => void }) {
   const [busy, setBusy] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [error, setError] = useState('')
@@ -45,7 +45,7 @@ function JobEditor({ job, onCancel, onSaved }: { job?: Job; onCancel: () => void
         requiredSkills: entries('requiredSkills'), compensation: field('compensation'), field: field('field'),
         employmentType: field('employmentType') as Job['employmentType'], workplace: field('workplace') as Job['workplace'],
         experienceLevel: field('experienceLevel') as Job['experienceLevel'], deadline: field('deadline'),
-      }, { id: job?.id, updatedAt: job?.updatedAt, publish })
+      }, { id: job?.id, updatedAt: job?.updatedAt, publish, expectedCompanyId: accountId })
       setDirty(false)
       onSaved(publish ? 'Vacancy published to the student job board.'
         : job && job.lifecycle !== 'draft' ? 'Vacancy changes saved.' : 'Draft saved.')
@@ -197,7 +197,7 @@ export function CompanyJobs({ account }: { account: CompanyAccount }) {
       </header>
       {notice && <p className="company-job-notice" role="status">{notice}</p>}
       {error && <p className="company-job-error" role="alert">{error}</p>}
-      {editor ? <JobEditor key={editor.job?.id ?? 'new'} job={editor.job} onCancel={closeEditor}
+      {editor ? <JobEditor accountId={account.id} key={editor.job?.id ?? 'new'} job={editor.job} onCancel={closeEditor}
         onSaved={message => { refresh(); closeEditor(); setFilter('All statuses'); setQuery(''); setNotice(message) }} /> : (
         <>
           {linkedJob && <p className="company-job-notice">Showing one vacancy. <button type="button" className="company-job-reset" onClick={() => setLinkedJob('')}>Show all job posts</button></p>}

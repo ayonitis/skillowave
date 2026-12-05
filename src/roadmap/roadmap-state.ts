@@ -11,7 +11,7 @@ export type SkillAssessment = {
   evidence: EvidenceProject[]
 }
 
-const storageKey = 'skillowave.roadmap.v1'
+export const roadmapStorageKey = 'skillowave.roadmap.v1'
 const defaultState: RoadmapState = { roleId: 'frontend', progress: {} }
 
 function record(value: unknown): Record<string, unknown> {
@@ -20,7 +20,7 @@ function record(value: unknown): Record<string, unknown> {
 
 export function loadRoadmap(): RoadmapState {
   try {
-    const saved = record(JSON.parse(studentStorage.getItem(storageKey) ?? '{}'))
+    const saved = record(JSON.parse(studentStorage.getItem(roadmapStorageKey) ?? '{}'))
     const storedProgress = record(saved.progress)
     const progress: RoadmapState['progress'] = {}
     for (const role of careerRoles) {
@@ -36,14 +36,6 @@ export function loadRoadmap(): RoadmapState {
     return { roleId: careerRoles.find(role => role.id === saved.roleId)?.id ?? defaultState.roleId, progress }
   } catch {
     return defaultState
-  }
-}
-
-export function saveRoadmap(state: RoadmapState) {
-  try {
-    studentStorage.setItem(storageKey, JSON.stringify(state))
-  } catch {
-    // Roadmap progress remains available in memory if storage is unavailable.
   }
 }
 

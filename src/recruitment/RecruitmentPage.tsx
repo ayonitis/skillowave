@@ -69,7 +69,7 @@ export function RecruitmentPage({ path, account, skills, passport }: {
 
   async function save(id: string) {
     try {
-      setSavedIds(await toggleSavedJob(id))
+      setSavedIds(await toggleSavedJob(id, account.id))
       setSaveError('')
     } catch (error) {
       setSaveError(error instanceof Error ? error.message : 'The bookmark could not be saved.')

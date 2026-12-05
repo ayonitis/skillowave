@@ -1,4 +1,4 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { useEffect, useState } from 'react'
 import { mondayOf, roadmapSessionPrefix, type RoadmapHandoff } from './roadmap-planning'
 import { PlannerEditor, PlannerRecords } from './PlannerRecords'
 import { PlannerSchedule } from './PlannerSchedule'
@@ -20,7 +20,7 @@ function upsert<T extends { id: string }>(records: T[], record: T) {
   return records.some(item => item.id === record.id) ? records.map(item => item.id === record.id ? record : item) : [...records, record]
 }
 
-export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoffConsumed, onScheduleChange, data, setData }: { data: PlannerData; setData: Dispatch<SetStateAction<PlannerData>>; onExploreProjects: () => void; onAskMentor: (prompt: string) => void; handoff: RoadmapHandoff | null; onHandoffConsumed: () => void; onScheduleChange: (scheduled: Record<string, string>) => void }) {
+export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoffConsumed, onScheduleChange, data, setData }: { data: PlannerData; setData: (update: (current: PlannerData) => PlannerData) => Promise<boolean>; onExploreProjects: () => void; onAskMentor: (prompt: string) => void; handoff: RoadmapHandoff | null; onHandoffConsumed: () => void; onScheduleChange: (scheduled: Record<string, string>) => void }) {
   const [view, setView] = useState<(typeof views)[number]['id']>('overview')
   const [week, setWeek] = useState(sampleWeek)
   const [editor, setEditor] = useState<{ kind: RecordKind; id?: string; date: string; roadmap?: RoadmapHandoff } | null>(null)
@@ -48,24 +48,27 @@ export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoff
     setEditor({ kind, id, date })
   }
 
-  function save(record: PlannerRecord) {
+  async function save(record: PlannerRecord) {
     if (record.id.startsWith(roadmapSessionPrefix) && 'time' in record) setWeek(mondayOf(record.date))
-    setData(previous => {
+    const saved = await setData(previous => {
       if ('code' in record) return { ...previous, courses: upsert(previous.courses, record) }
       if ('priority' in record) return { ...previous, assignments: upsert(previous.assignments, record) }
       if ('status' in record) return { ...previous, exams: upsert(previous.exams, record) }
       return { ...previous, sessions: upsert(previous.sessions, record) }
     })
+    if (!saved) return false
     setMessage(editor?.id ? 'Changes saved.' : 'Added to your planner.')
     setEditor(null)
+    return true
   }
 
-  function remove() {
-    if (!editor?.id) return
+  async function remove() {
+    if (!editor?.id) return false
     const { kind, id } = editor
-    setData(previous => ({ ...previous, [kind]: previous[kind].filter(record => record.id !== id) }))
+    if (!await setData(previous => ({ ...previous, [kind]: previous[kind].filter(record => record.id !== id) }))) return false
     setMessage('Removed from your planner.')
     setEditor(null)
+    return true
   }
 
   function setComplete(kind: 'assignments' | 'sessions', id: string, completed: boolean) {
@@ -76,8 +79,8 @@ export function PlannerPage({ onExploreProjects, onAskMentor, handoff, onHandoff
     setData(previous => ({ ...previous, exams: previous.exams.map(exam => exam.id === id ? { ...exam, status } : exam) }))
   }
 
-  function scheduleSuggestion({ id, title, courseId, date, time, minutes, objective }: Omit<StudySession, 'completed'>) {
-    save({ id, title, courseId, date, time, minutes, objective, completed: false })
+  async function scheduleSuggestion({ id, title, courseId, date, time, minutes, objective }: Omit<StudySession, 'completed'>) {
+    if (!await save({ id, title, courseId, date, time, minutes, objective, completed: false })) return
     setDismissed(previous => [...previous, id])
     setMessage('Suggested session added to the weekly schedule.')
   }

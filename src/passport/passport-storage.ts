@@ -28,12 +28,13 @@ function profileFrom(value: unknown): Profile {
   const saved = record(value)
   const { profile } = defaultPassport
   const account = activeAccount()
-  const defaultName = account?.role === 'student' && account.id !== demoStudentId ? account.name : profile.name
+  const personal = account?.role === 'student' && account.id !== demoStudentId
+  const defaultName = personal ? account.name : profile.name
   const website = text(saved.website)
   return {
-    name: text(saved.name, defaultName), institution: text(saved.institution, profile.institution),
-    department: text(saved.department, profile.department), semester: text(saved.semester, profile.semester),
-    career: text(saved.career, profile.career), intro: text(saved.intro, profile.intro),
+    name: text(saved.name, defaultName), institution: text(saved.institution, personal ? '' : profile.institution),
+    department: text(saved.department, personal ? '' : profile.department), semester: text(saved.semester, personal ? '' : profile.semester),
+    career: text(saved.career, personal ? '' : profile.career), intro: text(saved.intro, personal ? '' : profile.intro),
     email: text(saved.email), website: safeWebAddress(website) ? website : '',
   }
 }

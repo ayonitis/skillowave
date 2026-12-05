@@ -1,3 +1,4 @@
+import { discoverySettingsPath } from '../discovery/discovery-store'
 import { Clipboard, Eye, Link2, LockKeyhole } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
 import { sampleReviewerNote } from '../projects/project-evaluation'
@@ -175,12 +176,8 @@ export function PassportSharing({ profile, skills, projects, achievements, shari
       </div>
       <section className="passport-sharing-settings" aria-labelledby="passport-discovery-heading">
         <h3 id="passport-discovery-heading">Talent Discovery</h3>
-        <p>Save your opt-in preference for the Talent Discovery preview. Job applications have their own sharing choices. No information is published.</p>
-        <label className="passport-share-choice">
-          <input type="checkbox" disabled={!sharing.enabled} checked={sharing.enabled && sharing.discoverable}
-            onChange={event => onChange({ ...sharing, discoverable: event.currentTarget.checked })} />
-          <span>Include my shared Passport in Talent Discovery</span>
-        </label>
+        <p>Discovery has its own consent and information choices. Your Passport sharing settings still control this preview.</p>
+        <a className="button button-secondary compact" href={discoverySettingsPath}>Manage Talent Discovery</a>
       </section>
       <section className="passport-sharing-settings" aria-labelledby="passport-visibility-heading">
         <h3 id="passport-visibility-heading">Portfolio visibility</h3>

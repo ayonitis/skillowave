@@ -7,6 +7,7 @@ export const workspacePages = [
   { id: 'passport', label: 'Career Passport' },
   { id: 'portfolio', label: 'CV & Portfolio' },
   { id: 'jobs', label: 'Job Recruitment' },
+  { id: 'invitations', label: 'Invitations' },
   { id: 'settings', label: 'Settings' },
 ] as const
 

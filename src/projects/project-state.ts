@@ -1,4 +1,5 @@
-import { studentStorage } from '../auth/auth-store'
+import { updateStudentRecord } from '../workspace/student-record'
+import { activeAccount, demoStudentId, studentStorage } from '../auth/auth-store'
 import { projects } from './project-data'
 
 export type ProjectStatus = 'Not started' | 'In progress' | 'Submitted' | 'Feedback received' | 'Completed'
@@ -20,7 +21,7 @@ export type ProjectProgress = {
 }
 export type ProjectActivity = Record<string, ProjectProgress>
 
-const storageKey = 'skillowave.project-activity.v1'
+export const projectActivityStorageKey = 'skillowave.project-activity.v1'
 const statuses: ProjectStatus[] = ['Not started', 'In progress', 'Submitted', 'Feedback received', 'Completed']
 const empty: ProjectProgress = { status: 'Not started', completedSteps: [], submissions: [] }
 
@@ -71,25 +72,34 @@ function isProgress(value: unknown, steps: number): value is ProjectProgress {
 }
 
 export function loadProjectActivity(): ProjectActivity {
+  const useSampleActivity = activeAccount()?.id === demoStudentId
+  const fallback = useSampleActivity ? initial : {}
   try {
-    const raw: unknown = JSON.parse(studentStorage.getItem(storageKey) ?? '{}')
-    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return initial
+    const raw: unknown = JSON.parse(studentStorage.getItem(projectActivityStorageKey) ?? '{}')
+    if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) return fallback
     const records = raw as Record<string, unknown>
-    const result = { ...initial }
+    const result = { ...fallback }
     for (const project of projects) {
       const entry = records[project.id]
-      if (isProgress(entry, project.steps.length)) result[project.id] = entry
+      if (!isProgress(entry, project.steps.length)) continue
+      if (useSampleActivity) {
+        result[project.id] = entry
+        continue
+      }
+      const submissions = entry.submissions.filter(submission => !submission.id.startsWith('sample-'))
+      if (entry.submissions.length && !submissions.length) continue
+      result[project.id] = { ...entry, submissions }
     }
     return result
   } catch {
-    return initial
+    return fallback
   }
 }
 
-export function saveProjectActivity(activity: ProjectActivity) {
-  try {
-    studentStorage.setItem(storageKey, JSON.stringify(activity))
-  } catch {
-    // Progress still works in memory if browser storage is unavailable.
-  }
+export async function updateProjectActivity(
+  expectedStudentId: string, id: string, update: (progress: ProjectProgress) => ProjectProgress,
+) {
+  return updateStudentRecord(expectedStudentId, projectActivityStorageKey, loadProjectActivity, latest => ({
+    ...latest, [id]: update(getProgress(latest, id)),
+  }))
 }

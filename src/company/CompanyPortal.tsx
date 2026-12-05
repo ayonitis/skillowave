@@ -4,6 +4,7 @@ import { activeAccount, type CompanyAccount } from '../auth/auth-store'
 import { companyJobsStorageKey, loadCompanyJobs } from '../recruitment/company-jobs'
 import { loadCompanyApplications, sharedApplicationsKey } from '../recruitment/recruitment-state'
 import { isClosed } from '../recruitment/jobs'
+import { CompanyTalent } from '../discovery/CompanyTalent'
 import { CompanyApplicants } from './CompanyApplicants'
 import { CompanyJobs } from './CompanyJobs'
 import { CompanyProfilePage } from './CompanyProfilePage'
@@ -19,10 +20,6 @@ const links = [
   { id: 'talent', label: 'Talent Discovery', icon: Fingerprint },
   { id: 'settings', label: 'Settings', icon: Settings },
 ]
-
-const future = {
-  talent: { title: 'Talent Discovery', empty: 'Talent search is planned', description: 'In a later milestone, explore demonstrated skills and project evidence that students have explicitly chosen to share.' },
-}
 
 function href(section = '') {
   return import.meta.env.BASE_URL + 'company' + (section ? '/' + section : '')
@@ -99,7 +96,7 @@ function CompanyHub({ account }: { account: CompanyAccount }) {
         <h2 id="company-next-heading">Explore recruitment tools</h2>
         <div>
           <a className="button button-secondary compact" href={href('jobs')}>Manage Job Posts <ArrowRight size={16} aria-hidden="true" /></a>
-          <a className="button button-secondary compact" href={href('talent')}>Preview Talent Discovery <ArrowRight size={16} aria-hidden="true" /></a>
+          <a className="button button-secondary compact" href={href('talent')}>Open Talent Discovery <ArrowRight size={16} aria-hidden="true" /></a>
         </div>
       </section>
     </>
@@ -110,7 +107,9 @@ export function CompanyPortal({ account, section, onSignOut }: { account: Compan
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef<HTMLButtonElement>(null)
   const current = links.find(link => link.id === section)
-  const upcoming = section === 'talent' ? future.talent : undefined
+  useEffect(() => {
+    document.title = (current?.label ?? 'Company page unavailable') + ' · Skillowave'
+  }, [current])
 
   return (
     <div className="company-shell">
@@ -159,19 +158,7 @@ export function CompanyPortal({ account, section, onSignOut }: { account: Compan
           {section === 'profile' && <CompanyProfilePage account={account} />}
           {section === 'jobs' && <CompanyJobs account={account} />}
           {section === 'applicants' && <CompanyApplicants account={account} />}
-          {upcoming && (
-            <>
-              <header className="company-intro">
-                <p className="company-eyebrow">Recruiter workspace · Feature preview</p>
-                <h1>{upcoming.title}</h1>
-              </header>
-              <section className="company-panel company-placeholder" aria-labelledby="company-empty-heading">
-                <h2 id="company-empty-heading">{upcoming.empty}</h2>
-                <p>{upcoming.description}</p>
-                <a className="button button-secondary compact" href={href()}>Back to Industry Hub</a>
-              </section>
-            </>
-          )}
+          {section === 'talent' && <CompanyTalent />}
           {section === 'settings' && (
             <>
               <header className="company-intro">

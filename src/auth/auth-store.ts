@@ -47,6 +47,10 @@ function records(): RecordWithCredentials[] {
   } catch { return [] }
 }
 
+export function isStudentAccountId(id: string) {
+  return id === demoStudentId || records().some(account => account.id === id && account.role === 'student')
+}
+
 export function registeredCompanyName(id: string) {
   const account = records().find(item => item.id === id)
   return account?.role === 'company' ? account.companyName : undefined
