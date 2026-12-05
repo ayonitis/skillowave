@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { ArrowRight, Building2, ClipboardList, GraduationCap } from 'lucide-react'
+import { ArrowRight, Building2, ClipboardList, Copy, GraduationCap } from 'lucide-react'
 import { login, registerCompany, registerStudent, startDemoStudent, type Account } from './auth-store'
 import './auth.css'
 
@@ -30,6 +30,42 @@ function VerificationChecklist() {
         <li>Recruiter's social media profile</li>
       </ol>
       <p>These details are required to obtain Verified Company status. You can register and access the Skillowave company portal without providing them during this demo.</p>
+    </aside>
+  )
+}
+
+function CompanyDemoCard() {
+  const email = 'rajumia@gmail.com'
+  const password = '@rajumia123'
+  const [notice, setNotice] = useState('')
+
+  async function copy(label: string, value: string) {
+    try {
+      await navigator.clipboard.writeText(value)
+      setNotice(label + ' copied.')
+    } catch {
+      setNotice('Select the ' + label.toLowerCase() + ' text to copy it.')
+    }
+  }
+
+  return (
+    <aside className="auth-company-demo" aria-labelledby="auth-company-demo-title">
+      <h2 id="auth-company-demo-title">Here's a demo company account:</h2>
+      <dl>
+        <div><dt>Company:</dt><dd>ABC Limited</dd></div>
+        <div><dt>Recruiter:</dt><dd>Raju Mia</dd></div>
+        <div>
+          <dt>Email:</dt>
+          <dd><a className="auth-text-link" href={'mailto:' + email}>{email}</a></dd>
+          <button type="button" aria-label="Copy email" title="Copy email" onClick={() => void copy('Email', email)}><Copy size={16} aria-hidden="true" /></button>
+        </div>
+        <div>
+          <dt>Password:</dt>
+          <dd><code>{password}</code></dd>
+          <button type="button" aria-label="Copy password" title="Copy password" onClick={() => void copy('Password', password)}><Copy size={16} aria-hidden="true" /></button>
+        </div>
+      </dl>
+      <p role="status">{notice}</p>
     </aside>
   )
 }
@@ -88,7 +124,7 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
           <a className="auth-text-link" href={authLink(isLogin ? 'register' : 'login')}>{isLogin ? 'Create an account' : 'Log in'}</a>
         </div>
       </header>
-      <main className={'auth-page' + (screen === 'register' || isCompany ? ' auth-selection' : '')}>
+      <main className={'auth-page' + (screen === 'register' || isCompany ? ' auth-selection' : isLogin ? ' auth-login' : '')}>
         <header className="auth-intro">
           <p className="auth-kicker">Skillowave demo</p>
           <h1>{headings[screen]}</h1>
@@ -108,7 +144,7 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
             ))}
           </ul>
         ) : (
-          <div className={isCompany ? "auth-company-layout" : undefined}>
+          <div className={isLogin ? "auth-login-layout" : isCompany ? "auth-company-layout" : undefined}>
             <div className="auth-panel">
               <form onSubmit={submit} className="auth-form">
                 {screen === 'student' && <label>Full name<input name="name" type="text" autoComplete="name" required maxLength={120} /></label>}
@@ -128,6 +164,7 @@ export function AuthPage({ screen, onAuthenticated }: { screen: Screen; onAuthen
               ) : <p className="auth-alternate"><a className="auth-text-link" href={authLink('register')}>Choose a different account type</a></p>}
             </div>
             {isCompany && <VerificationChecklist />}
+            {isLogin && <CompanyDemoCard />}
           </div>
         )}
       </main>

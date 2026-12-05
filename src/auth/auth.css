@@ -43,3 +43,20 @@
   .auth-options { grid-template-columns: minmax(0, 1fr); }
   .auth-bar.shell { width: calc(100% - 32px); }
 }
+
+.auth-login { width: min(100% - 32px, 880px); }
+.auth-login-layout { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 16px; }
+.auth-company-demo { padding: clamp(16px, 3vw, 24px); border: 1px solid var(--color-line); border-radius: 12px; background: #edf2e9; }
+.auth-company-demo h2 { margin-bottom: 14px; color: var(--color-brand); font-size: 1.05rem; font-weight: 710; }
+.auth-company-demo dl { display: grid; gap: 8px; }
+.auth-company-demo dl > div { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; align-items: center; column-gap: 8px; }
+.auth-company-demo dt { color: var(--color-muted); font-size: .85rem; }
+.auth-company-demo dd { min-width: 0; overflow-wrap: anywhere; font-size: .9rem; user-select: text; }
+.auth-company-demo code { font-size: .9rem; }
+.auth-company-demo button { display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid var(--color-line); border-radius: 6px; color: var(--color-brand); background: var(--color-sheet); }
+.auth-company-demo button:hover { border-color: var(--color-brand); }
+.auth-company-demo [role="status"] { min-height: 1.25rem; margin-top: 4px; color: var(--color-muted); font-size: .8rem; }
+@media (max-width: 740px) {
+  .auth-login { width: min(100% - 32px, 520px); }
+  .auth-login-layout { grid-template-columns: minmax(0, 1fr); }
+}
