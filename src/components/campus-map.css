@@ -1,0 +1,53 @@
+.campus-map {
+  display: block;
+  width: 100%;
+  height: clamp(112px, 13vw, 138px);
+  border: 1px solid #cdd6c6;
+  border-radius: 8px;
+  background: #f1f1e6;
+}
+.campus-ground { fill: #f1f1e6; }
+.campus-lawn { fill: #e7ecdd; }
+.campus-building { fill: #dce6d4; stroke: #adbfab; stroke-width: 1; }
+.campus-trees { fill: #b9d0ba; stroke: #a4bfaa; stroke-width: 1; }
+.campus-path { fill: none; stroke: #d4dccd; stroke-width: 10; stroke-linecap: round; stroke-linejoin: round; }
+.campus-label { fill: var(--color-ink); font-size: 12px; font-weight: 660; text-anchor: middle; dominant-baseline: middle; }
+.campus-start-label { text-anchor: start; font-size: 11px; }
+.campus-route {
+  fill: none;
+  stroke: var(--color-brand);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-dasharray: 1;
+  animation: campus-draw 1s linear both;
+}
+@keyframes campus-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.campus-traveler { fill: var(--color-brand); stroke: var(--color-sheet); stroke-width: 2; }
+.campus-origin { fill: var(--color-sheet); stroke: var(--color-brand); stroke-width: 2; }
+.campus-destination { fill: var(--color-sheet); stroke: #52776b; stroke-width: 1.8; }
+.campus-destination[data-selected='true'] { fill: #e8b85c; stroke: #5d492d; stroke-width: 1.8; }
+.campus-controls { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; margin-top: 5px; }
+.campus-controls button {
+  min-width: 0;
+  min-height: 34px;
+  padding: 4px 3px;
+  border: 1px solid #a8bbab;
+  border-radius: 5px;
+  color: var(--color-brand);
+  font-size: .75rem;
+  font-weight: 650;
+  line-height: 1.15;
+}
+.campus-controls button:hover { background: #edf2e9; }
+.campus-controls button[aria-pressed='true'] { border-color: var(--color-brand); background: #e6eee4; }
+.campus-preview .campus-caption { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1px 8px; }
+.campus-caption strong { color: var(--color-ink); }
+@media (pointer: coarse), (max-width: 600px) {
+  .campus-controls button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .campus-route { animation: none; stroke-dashoffset: 0; }
+}

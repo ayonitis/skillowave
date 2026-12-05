@@ -1,4 +1,5 @@
 import { Clock3, FileCheck2, MapPin, MessageSquareText } from 'lucide-react'
+import { CampusMap } from './CampusMap'
 
 const deliverables = ['User flow', 'Wireframes', 'Prototype']
 const skills = ['UX research', 'UI design', 'Problem-solving']
@@ -32,7 +33,7 @@ export function ProjectShowcase() {
         <p>Improve navigation around a university campus.</p>
       </header>
 
-      <PrototypeFigure />
+      <CampusMap />
 
       <dl className="project-details">
         <div><dt>Deliverables</dt><dd>{deliverables.join(', ')}</dd></div>
