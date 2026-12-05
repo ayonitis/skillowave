@@ -28,6 +28,63 @@ const gapGroups: { status: SkillAssessment['status']; description: string }[] = 
   { status: 'To develop', description: 'The role needs these skills, and the workspace has no evidence of current practice.' },
 ]
 
+function countCompleted(activities: RoadmapActivity[], progress: Props['progress']) {
+  return activities.filter(activity => progress[activity.id] === 'Completed').length
+}
+
+function ProgressBar({ label, completed, total }: { label: string; completed: number; total: number }) {
+  return (
+    <progress className="roadmap-progress-bar" aria-label={label}
+      aria-valuetext={completed + ' of ' + total} value={completed} max={total || 1} />
+  )
+}
+
+function ProgressOverview({ completed, active, total, assessments }: {
+  completed: number; active: number; total: number; assessments: SkillAssessment[]
+}) {
+  const percent = total ? Math.round(completed / total * 100) : 0
+  return (
+    <section className="roadmap-section" aria-labelledby="roadmap-progress">
+      <header><h2 id="roadmap-progress">Career Progress Overview</h2></header>
+      <div className="roadmap-progress-grid">
+        <article className="roadmap-progress-card">
+          <h3>Roadmap completion</h3>
+          <div className="roadmap-completion">
+            <div className="roadmap-ring" style={{ backgroundImage:
+              'conic-gradient(var(--color-brand) 0 ' + percent + '%, var(--roadmap-track-color) 0)' }}>
+              <span>{percent}%</span>
+            </div>
+            <div className="roadmap-completion-detail">
+              <p><strong>{completed} of {total}</strong> activities completed</p>
+              <ProgressBar label="Roadmap activities completed" completed={completed} total={total} />
+              <p className="roadmap-muted">{active} in progress · {total - completed - active} upcoming</p>
+            </div>
+          </div>
+        </article>
+        <article className="roadmap-progress-card">
+          <h3>Skill development</h3>
+          <ul className="roadmap-skill-distribution" role="list">
+            {gapGroups.map(({ status }) => {
+              const count = assessments.filter(assessment => assessment.status === status).length
+              return (
+                <li key={status} data-skill-status={status}>
+                  <div><span>{status}</span><span>{count} of {assessments.length}</span></div>
+                  <ProgressBar label={status + ' skills'} completed={count} total={assessments.length} />
+                </li>
+              )
+            })}
+          </ul>
+        </article>
+        <article className="roadmap-progress-card roadmap-history">
+          <h3>Learning activity</h3>
+          <p className="roadmap-history-title">Activity history unavailable</p>
+          <p className="roadmap-muted">The roadmap records which activities you complete. A timeline needs completion dates.</p>
+        </article>
+      </div>
+    </section>
+  )
+}
+
 function SkillGaps({ role, assessments, onAskMentor, onOpenProject, onOpenPassport }:
   Pick<Props, 'role' | 'assessments' | 'onAskMentor' | 'onOpenProject' | 'onOpenPassport'>) {
   return (
@@ -75,6 +132,8 @@ function Stage({ stage, status, position, progress, scheduled, onProgress, onOpe
   Pick<Props, 'progress' | 'scheduled' | 'onProgress' | 'onOpenProject' | 'onAskMentor'> & {
     stage: RoadmapStage; status: 'Completed' | 'In progress' | 'Upcoming' | 'Blocked'; position: number; onPlan: (item: RoadmapActivity) => void
   }) {
+  const completed = countCompleted(stage.activities, progress)
+  const total = stage.activities.length
   return (
     <li className="roadmap-stage" data-status={status}>
       <div className="roadmap-stage-heading">
@@ -82,6 +141,10 @@ function Stage({ stage, status, position, progress, scheduled, onProgress, onOpe
         <span className="roadmap-badge" data-status={status}>{status === 'Blocked' ? 'Blocked by prerequisites' : status}</span>
       </div>
       <p className="roadmap-muted">{stage.description}</p>
+      <div className="roadmap-stage-progress">
+        <p>{completed} of {total} activities completed</p>
+        <ProgressBar label={stage.title + ' activities completed'} completed={completed} total={total} />
+      </div>
       <dl className="roadmap-detail-list">
         <div><dt>Skills</dt><dd>{stage.skills.join(', ')}</dd></div>
         {stage.prerequisites.length > 0 && <div><dt>Prerequisites</dt><dd>{stage.prerequisites.join('; ')}</dd></div>}
@@ -130,9 +193,8 @@ export function RoadmapPage(props: Props) {
   const [planned, setPlanned] = useState<RoadmapActivity | null>(null)
   const [planError, setPlanError] = useState(false)
   const activities = role.stages.flatMap(stage => stage.activities)
-  const completed = activities.filter(activity => progress[activity.id] === 'Completed').length
+  const completed = countCompleted(activities, progress)
   const active = activities.filter(activity => progress[activity.id] === 'In progress').length
-  const demonstrated = assessments.filter(assessment => assessment.status === 'Demonstrated').length
   const estimatedHours = activities.filter(activity => progress[activity.id] !== 'Completed').reduce((total, activity) => total + activity.hours, 0)
   const firstOpenStage = role.stages.findIndex(stage => stage.activities.some(activity => progress[activity.id] !== 'Completed'))
   const recommendations = projects.flatMap(project => {
@@ -175,12 +237,7 @@ export function RoadmapPage(props: Props) {
         </label>
       </section>
 
-      <dl className="roadmap-summary" aria-label="Roadmap progress">
-        <div><dt>Activities completed</dt><dd>{completed}</dd></div>
-        <div><dt>In progress</dt><dd>{active}</dd></div>
-        <div><dt>Upcoming activities</dt><dd>{activities.length - completed - active}</dd></div>
-        <div><dt>Skills with evidence</dt><dd>{demonstrated}</dd></div>
-      </dl>
+      <ProgressOverview completed={completed} active={active} total={activities.length} assessments={assessments} />
 
       <SkillGaps {...props} />
 
